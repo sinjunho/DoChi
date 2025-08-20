@@ -606,10 +606,17 @@ const CreatePostPage = () => {
       
       // 게시글 작성
       const result = await communityApi.createPost(formData);
-      const newPostId = result.data?.id || result.id;
+      console.log('게시글 작성 결과:', result);
+      
+      // 다양한 응답 구조에 대응
+      const newPostId = result?.data?.id || result?.id || result?.postId || result?.post?.id;
+      console.log('추출된 게시글 ID:', newPostId);
+      
       if (newPostId) {
+        console.log('게시글 상세 페이지로 이동:', `/community/${newPostId}`);
         navigate(`/community/${newPostId}`);
       } else {
+        console.log('게시글 ID를 찾을 수 없어 목록으로 이동');
         navigate('/community');
       }
     } catch (error) {
@@ -808,10 +815,10 @@ const CreatePostPage = () => {
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    <span>{isConflictSharingPost ? '공유 중...' : '작성 중...'}</span>
+                    <span>작성 중...</span>
                   </div>
                 ) : (
-                  isConflictSharingPost ? '갈등 상황 공유하기' : '게시글 작성'
+                  '게시글 작성'
                 )}
               </button>
             </div>
