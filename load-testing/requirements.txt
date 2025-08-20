@@ -1,0 +1,15 @@
+# Kafka 부하 테스트 필요 패키지
+confluent-kafka>=2.3.0
+aiohttp>=3.8.0
+psutil>=5.9.0
+matplotlib>=3.6.0
+pandas>=1.5.0
+asyncio
+dataclasses
+numpy>=1.21.0
+seaborn>=0.11.0
+
+# 선택적 패키지 (더 나은 시각화를 위해)
+plotly>=5.0.0
+dash>=2.0.0
+prometheus-client>=0.15.0

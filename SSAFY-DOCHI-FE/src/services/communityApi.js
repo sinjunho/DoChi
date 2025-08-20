@@ -203,7 +203,6 @@ export const communityApi = {
       const data = await response.json();
       console.log('✅ 게시글 삭제 성공 응답:', data);
       
-      showSuccess('게시글이 삭제되었습니다.');
       return data;
     } catch (error) {
       console.error('❌ 게시글 삭제 에러:', error);
@@ -255,7 +254,6 @@ export const communityApi = {
       const data = await response.json();
       console.log('✅ 게시글 수정 성공 응답:', data);
       
-      showSuccess('게시글이 수정되었습니다.');
       return data;
     } catch (error) {
       console.error('❌ 게시글 수정 에러:', error);

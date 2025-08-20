@@ -84,10 +84,8 @@ const EditPostPage = () => {
     
     try {
       await communityApi.updatePost(postId, formData);
-      alert('게시글이 성공적으로 수정되었습니다!');
-      navigate(`/community/post/${postId}`);
+      navigate(`/community/${postId}`);
     } catch (error) {
-      alert('게시글 수정에 실패했습니다: ' + error.message);
       console.error('게시글 수정 실패:', error);
     } finally {
       setIsSubmitting(false);
