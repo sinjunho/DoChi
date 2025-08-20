@@ -24,9 +24,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   const extractedFromUrl = useMemo(() => {
     const pathSegments = window.location.pathname.split('/');
     const extractedRoomId = pathSegments[pathSegments.length - 1] || 'test-room';
-    console.log('URL에서 추출한 Room ID:', extractedRoomId);
-    console.log('현재 URL:', window.location.pathname);
-    console.log('Path segments:', pathSegments);
     return extractedRoomId;
   }, [window.location.pathname]);
   
@@ -35,11 +32,9 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   const getUserIdentifier = () => {
     if (!isLoggedIn || !user) return '게스트';
     
-    console.log('[getUserIdentifier] user 객체:', user);
     
     // userId (ssafysy) 사용 - 갈등 레포트에서 누가 말했는지 명확하게 표시
     const identifier = user.userId || user.username || user.loginId || user.nickname || user.email ;
-    console.log('[getUserIdentifier] 반환값:', identifier);
     
     return identifier;
   };
@@ -105,7 +100,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   // 실제 방 ID 얻기 (연결된 room 객체에서) - 메모이제이션으로 최적화
   const actualRoomId = useMemo(() => {
     const id = room?.name || roomName;
-    console.log('actualRoomId 계산:', id, { roomName, roomObjectName: room?.name });
     return id;
   }, [room?.name, roomName]);
 
@@ -140,9 +134,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
         
         // ConflictReportPage 접근용으로 토큰 저장
         localStorage.setItem(`conflict_report_token_${roomName}`, accessToken);
-        console.log('갈등 레포트 접근용 토큰 저장 완료:', roomName);
-      } catch (tokenError) {
-        console.error('토큰 생성 실패:', tokenError);
+        } catch (tokenError) {
         if (tokenError.response?.status === 404) {
           throw new Error('토큰 생성 API를 찾을 수 없습니다. 서버 연결을 확인해주세요.');
         } else if (tokenError.response?.status === 500) {
@@ -171,7 +163,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             } else if (trackKind === 'audio') {
               updated.isAudioEnabled = enabled;
             }
-            console.log(`참가자 ${participant.identity} ${trackKind} 상태 업데이트:`, enabled);
             return updated;
           }
           return participant;
@@ -203,20 +194,16 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
 
       // 기존 참가자 join
       remoteParticipants.forEach(participant => {
-        console.log('기존 참가자 트랙 연결:', participant.identity);
         
         // 비디오 트랙 연결
         participant.videoTrackPublications.forEach(publication => {
           if (publication.track) {
-            console.log('기존 참가자 비디오 트랙 발견:', participant.identity);
             const videoRef = remoteVideoRefs.current.get(participant.sid);
             if (videoRef?.current) {
               publication.track.attach(videoRef.current);
-              console.log('기존 참가자 비디오 트랙 연결 완료:', participant.identity);
             } else {
               // 아직 ref가 없으면 pending에 저장
               pendingVideoTracks.current.set(participant.sid, publication.track);
-              console.log('기존 참가자 비디오 트랙 pending 저장:', participant.identity);
             }
           }
         });
@@ -224,15 +211,12 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
         // 오디오 트랙 연결
         participant.audioTrackPublications.forEach(publication => {
           if (publication.track) {
-            console.log('기존 참가자 오디오 트랙 발견:', participant.identity);
             const audioRef = remoteAudioRefs.current.get(participant.sid);
             if (audioRef?.current) {
               publication.track.attach(audioRef.current);
-              console.log('기존 참가자 오디오 트랙 연결 완료:', participant.identity);
             } else {
               // 아직 ref가 없으면 pending에 저장
               pendingAudioTracks.current.set(participant.sid, publication.track);
-              console.log('기존 참가자 오디오 트랙 pending 저장:', participant.identity);
             }
           }
         });
@@ -259,54 +243,26 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
         }
         
         if (mediaConstraints.video || mediaConstraints.audio) {
-          console.log('=== 테스트 설정으로 맞춤형 미디어 생성 ===');
-          console.log('Media Constraints:', JSON.stringify(mediaConstraints, null, 2));
-          console.log('Active Settings:', {
-            cameraDeviceId,
-            micDeviceId,
-            noiseSuppression,
-            cameraEnabled,
-            micEnabled
-          });
           
           const customStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-          console.log('사용자 미디어 스트림 생성 성공:', {
-            videoTracks: customStream.getVideoTracks().length,
-            audioTracks: customStream.getAudioTracks().length,
-            videoTrackSettings: customStream.getVideoTracks()[0]?.getSettings(),
-            audioTrackSettings: customStream.getAudioTracks()[0]?.getSettings()
-          });
           
           // 로컬 비디오 엘리먼트에 스트림 연결
           if (localVideoRef.current && mediaConstraints.video && customStream.getVideoTracks().length > 0) {
             localVideoRef.current.srcObject = customStream;
             localVideoRef.current.muted = true;
-            await localVideoRef.current.play().catch(console.error);
-            console.log('로컬 비디오 ref 연결 완료');
+            await localVideoRef.current.play().catch(() => {});
           }
           
           // 비디오 트랙 publish
           if (mediaConstraints.video && customStream.getVideoTracks().length > 0) {
             const videoTrack = customStream.getVideoTracks()[0];
-            console.log('비디오 트랙 publish 시도:', {
-              trackId: videoTrack.id,
-              trackLabel: videoTrack.label,
-              trackSettings: videoTrack.getSettings(),
-              trackState: videoTrack.readyState,
-              trackEnabled: videoTrack.enabled
-            });
             
             const videoPublication = await newRoom.localParticipant.publishTrack(videoTrack, {
               name: 'camera',
               simulcast: false
             });
             setLocalVideoTrack(videoPublication.track);
-            console.log('맞춤형 비디오 트랙 publish 완료:', {
-              publicationSid: videoPublication.sid,
-              trackSid: videoPublication.track?.sid
-            });
           } else if (mediaConstraints.video) {
-            console.error('비디오 미디어 제약이 있지만 스트림에 비디오 트랙이 없음');
           }
           
           // 오디오 트랙 publish
@@ -316,11 +272,9 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
               name: 'microphone'
             });
             setLocalAudioTrack(audioPublication.track);
-            console.log('맞춤형 오디오 트랙 publish 완료');
           }
         }
       } catch (mediaError) {
-        console.error('맞춤형 미디어 활성화 실패:', mediaError);
         // 실패 시 기본 방법으로 fallback
         try {
           if (cameraEnabled) {
@@ -330,12 +284,10 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             await newRoom.localParticipant.setMicrophoneEnabled(true);
           }
         } catch (fallbackError) {
-          console.error('기본 미디어 활성화도 실패:', fallbackError);
         }
       }
 
     } catch (error) {
-      console.error('방 연결 실패:', error);
       setError(`연결 실패: ${error.message}`);
     } finally {
       setIsLoading(false);
@@ -345,12 +297,10 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   // 방 이벤트 리스너 설정
   const setupRoomEventListeners = (room) => {
     room.on(RoomEvent.ParticipantConnected, (participant) => {
-      console.log('참가자 연결됨:', participant.identity);
       
       // 1:1 대화방 제한 체크 (나 + 상대방 = 최대 2명)
       const totalParticipants = Array.from(room.remoteParticipants.values()).length + 1; // +1은 나 자신
       if (totalParticipants > 2) {
-        console.log('최대 인원 초과로 새 참가자를 거부합니다.');
         // 초과된 참가자에게 알림 (참가자 본인이 볼 수 있도록)
         if (participant.identity !== room.localParticipant.identity) {
           alert('이 대화방은 1:1 대화방으로 최대 2명까지만 참여할 수 있습니다.');
@@ -369,13 +319,11 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
     });
 
     room.on(RoomEvent.ParticipantDisconnected, (participant) => {
-      console.log('참가자 연결 해제됨:', participant.identity);
       setParticipants(prev => prev.filter(p => p.sid !== participant.sid));
       
       // 1:1 통화에서 상대방이 나가면 자동으로 통화 종료 제안
       const remainingParticipants = Array.from(room.remoteParticipants.values());
       if (remainingParticipants.length === 0) {
-        console.log('모든 참가자가 나갔습니다.');
         
         setTimeout(() => {
           const shouldExit = window.confirm(
@@ -387,14 +335,12 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
           if (shouldExit) {
             handleLeaveRoom(true);
           } else {
-            console.log('사용자가 대기실에 남기를 선택했습니다.');
           }
         }, 3000);
       }
     });
 
     room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
-      console.log('트랙 구독됨:', track.kind, participant.identity);
       
       if (track.kind === Track.Kind.Video) {
         const videoRef = remoteVideoRefs.current.get(participant.sid);
@@ -414,17 +360,14 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
     });
 
     room.on(RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
-      console.log('트랙 구독 해제됨:', track.kind, participant.identity);
     });
 
     // 트랙 음소거/음소거 해제 이벤트
     room.on(RoomEvent.TrackMuted, (publication, participant) => {
-      console.log('트랙 음소거됨:', publication.kind, participant.identity);
       updateParticipantTrackStatus(participant.sid, publication.kind, false);
     });
 
     room.on(RoomEvent.TrackUnmuted, (publication, participant) => {
-      console.log('트랙 음소거 해제됨:', publication.kind, participant.identity);
       updateParticipantTrackStatus(participant.sid, publication.kind, true);
     });
 
@@ -503,13 +446,11 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
           const audioRef = remoteAudioRefs.current.get(participantSid);
           if (audioRef?.current) {
             pendingAudioTrack.attach(audioRef.current);
-            console.log('[오디오 연결] pending 오디오 트랙 연결 완료:', participantSid);
             // 오디오 엘리먼트 설정 확인
             if (audioRef.current.muted) {
               audioRef.current.muted = false;
-              console.log('[오디오 연결] muted 해제:', participantSid);
             }
-            audioRef.current.play().catch(e => console.log('[오디오 연결] 자동재생 실패 (정상):', e));
+            audioRef.current.play().catch(e => {});
           }
         }, 500); // 더 긴 지연시간으로 변경
         pendingAudioTracks.current.delete(participantSid);
@@ -541,7 +482,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
     const newParticipantName = getUserIdentifier();
     if (newParticipantName !== participantName) {
       setParticipantName(newParticipantName);
-      console.log('Participant name 업데이트:', newParticipantName);
     }
   }, [isLoggedIn, user]);
 
@@ -568,24 +508,20 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   // 페이지 언마운트시 정리 (브라우저 이벤트)
   useEffect(() => {
     const handleBeforeUnload = () => {
-      console.log('[페이지 종료] 리소스 정리 시작...');
       handleLeaveRoom();
     };
 
     const handlePopState = () => {
-      console.log('[뒤로 가기] 리소스 정리 시작...');
       handleLeaveRoom();
     };
 
     // 상대방이 나갔을 때 처리
     const handleRemoteUserLeft = () => {
-      console.log('[상대방 나감] 통화 종료 처리...');
       handleLeaveRoom(true); // 갈등 레포트로 이동
     };
 
     // 대기실 모드 처리
     const handleWaitingForUsers = () => {
-      console.log('[대기 모드] 새로운 참가자를 기다립니다...');
       // 대기 중 메시지를 표시하거나 UI 업데이트
     };
 
@@ -597,7 +533,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
 
     // 컴포넌트 언마운트시 정리
     return () => {
-      console.log('[컴포넌트 언마운트] 리소스 정리 시작...');
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('remoteUserLeft', handleRemoteUserLeft);
@@ -612,11 +547,10 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       const mediaStream = new MediaStream([localVideoTrack.mediaStreamTrack]);
       localVideoRef.current.srcObject = mediaStream;
       localVideoRef.current.muted = true;
-      localVideoRef.current.play().catch(console.error);
+      localVideoRef.current.play().catch(() => {});
       
       // 비디오 메타데이터가 로드되면 표정 분석 시작
       const handleLoadedMetadata = async () => {
-        console.log('비디오 메타데이터 로드됨, 표정 분석 시작');
         await startEmotionDetection(localVideoRef.current);
       };
       
@@ -630,7 +564,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
     } else if (!localVideoTrack && localVideoRef.current) {
       // 비디오 트랙이 없을 때 비디오 엘리먼트 정리
       localVideoRef.current.srcObject = null;
-      console.log('로컬 비디오 트랙 정리됨');
     }
   }, [localVideoTrack]);
 
@@ -645,11 +578,9 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   useEffect(() => {
     if (isMicOn && !sttEnabled) {
       // 마이크가 켜지면 STT도 자동으로 시작
-      console.log('마이크 켜짐 - STT 자동 시작');
       startSTT();
     } else if (!isMicOn && sttEnabled) {
       // 마이크가 꺼지면 STT도 자동으로 중지
-      console.log('마이크 꺼짐 - STT 자동 중지');
       stopSTT();
     }
   }, [isMicOn, sttEnabled, startSTT, stopSTT]);
@@ -690,7 +621,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
 
         // 30분 경과 시 자동 종료
         if (elapsed >= maxCallDuration) {
-          console.log('[타이머] 30분 제한 도달 - 통화 종료');
           alert('통화 시간 30분이 경과하여 자동으로 종료됩니다.');
           handleLeaveRoom(true); // 갈등 레포트로 이동
         }
@@ -744,15 +674,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
 
   // 미디어 테스트 완료 후 실제 연결
   const handleMediaTestComplete = async () => {
-    console.log('=== 테스트 설정 적용 ===', {
-      camera: selectedCamera,
-      microphone: selectedMicrophone,
-      noiseSuppression: noiseSuppressionEnabled,
-      videoEnabled: testVideoEnabled,
-      audioEnabled: testAudioEnabled,
-      cameraDeviceName: mediaDevices.cameras.find(c => c.deviceId === selectedCamera)?.label || 'Unknown',
-      microphoneDeviceName: mediaDevices.microphones.find(m => m.deviceId === selectedMicrophone)?.label || 'Unknown'
-    });
     
     // 테스트 스트림 정리
     stopTestStream();
@@ -794,7 +715,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
         setSelectedMicrophone(microphones[0].deviceId);
       }
     } catch (error) {
-      console.error('미디어 디바이스 목록 가져오기 실패:', error);
     }
   };
 
@@ -803,7 +723,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
     try {
       // getUserMedia는 최소 하나의 미디어(audio 또는 video)가 필요
       if (!testVideoEnabled && !testAudioEnabled) {
-        console.log('오디오와 비디오가 모두 비활성화되어 스트림을 생성하지 않습니다.');
         return;
       }
 
@@ -826,7 +745,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       // 비디오 연결
       if (testVideoRef.current && testVideoEnabled) {
         testVideoRef.current.srcObject = stream;
-        testVideoRef.current.play().catch(console.error);
+        testVideoRef.current.play().catch(() => {});
       }
 
       // 오디오 레벨 분석 시작
@@ -835,7 +754,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       }
 
     } catch (error) {
-      console.error('테스트 스트림 시작 실패:', error);
       setError(`미디어 접근 실패: ${error.message}`);
     }
   };
@@ -873,7 +791,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       
       checkAudioLevel();
     } catch (error) {
-      console.error('오디오 레벨 감지 설정 실패:', error);
     }
   };
 
@@ -925,7 +842,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
           // 비디오 연결
           if (testVideoRef.current && newVideoEnabled) {
             testVideoRef.current.srcObject = stream;
-            testVideoRef.current.play().catch(console.error);
+            testVideoRef.current.play().catch(() => {});
           }
 
           // 오디오 레벨 분석 시작
@@ -933,7 +850,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             setupAudioLevelDetection(stream);
           }
         } catch (error) {
-          console.error('비디오 토글 중 스트림 생성 실패:', error);
           setError(`미디어 접근 실패: ${error.message}`);
         }
       }
@@ -966,10 +882,9 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
         // 비디오 엘리먼트 업데이트
         if (testVideoRef.current) {
           testVideoRef.current.srcObject = testStream;
-          testVideoRef.current.play().catch(console.error);
+          testVideoRef.current.play().catch(() => {});
         }
       } catch (error) {
-        console.error('비디오 트랙 추가 실패:', error);
         setTestVideoEnabled(false);
       }
     } else {
@@ -1022,7 +937,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
           // 비디오 연결
           if (testVideoRef.current && testVideoEnabled) {
             testVideoRef.current.srcObject = stream;
-            testVideoRef.current.play().catch(console.error);
+            testVideoRef.current.play().catch(() => {});
           }
 
           // 오디오 레벨 분석 시작
@@ -1030,7 +945,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             setupAudioLevelDetection(stream);
           }
         } catch (error) {
-          console.error('오디오 토글 중 스트림 생성 실패:', error);
           setError(`미디어 접근 실패: ${error.message}`);
         }
       }
@@ -1070,7 +984,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
         // 오디오 레벨 분석 재시작
         setupAudioLevelDetection(testStream);
       } catch (error) {
-        console.error('오디오 트랙 추가 실패:', error);
         setTestAudioEnabled(false);
       }
     } else {
@@ -1117,10 +1030,9 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
           
           if (testVideoRef.current) {
             testVideoRef.current.srcObject = testStream;
-            testVideoRef.current.play().catch(console.error);
+            testVideoRef.current.play().catch(() => {});
           }
         } catch (error) {
-          console.error('카메라 변경 실패:', error);
         }
       }
     } else if (type === 'microphone') {
@@ -1157,7 +1069,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
           // 오디오 레벨 분석 재시작
           setupAudioLevelDetection(testStream);
         } catch (error) {
-          console.error('마이크 변경 실패:', error);
         }
       }
     }
@@ -1176,7 +1087,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       if (isMicOn) {
         // 마이크 끄기
         await room.localParticipant.setMicrophoneEnabled(false);
-        console.log('마이크 비활성화');
       } else {
         // 마이크 켜기 - 테스트에서 설정한 디바이스 및 옵션 사용
         try {
@@ -1193,7 +1103,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             name: 'microphone'
           });
           setLocalAudioTrack(audioPublication.track);
-          console.log('맞춤형 마이크 활성화 완료');
         } catch (customError) {
           console.warn('맞춤형 마이크 활성화 실패, 기본 방법 사용:', customError);
           await room.localParticipant.setMicrophoneEnabled(true);
@@ -1206,7 +1115,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       }
       setIsMicOn(!isMicOn);
     } catch (error) {
-      console.error('마이크 토글 실패:', error);
       alert('마이크 권한이 필요합니다. 브라우저 설정에서 마이크 접근을 허용해주세요.');
     }
   };
@@ -1220,7 +1128,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
         // 카메라 끄기
         await room.localParticipant.setCameraEnabled(false);
         setLocalVideoTrack(null); // 트랙 제거
-        console.log('카메라 비활성화');
       } else {
         // 카메라 켜기 - 테스트에서 설정한 디바이스 사용
         try {
@@ -1238,7 +1145,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             simulcast: false
           });
           setLocalVideoTrack(videoPublication.track);
-          console.log('맞춤형 카메라 활성화 완료');
         } catch (customError) {
           console.warn('맞춤형 카메라 활성화 실패, 기본 방법 사용:', customError);
           await room.localParticipant.setCameraEnabled(true);
@@ -1247,14 +1153,12 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             const videoPublication = Array.from(room.localParticipant.videoTrackPublications.values())[0];
             if (videoPublication?.track) {
               setLocalVideoTrack(videoPublication.track);
-              console.log('기본 비디오 트랙 연결됨:', videoPublication.track);
             }
           }, 100);
         }
       }
       setIsCameraOn(!isCameraOn);
     } catch (error) {
-      console.error('비디오 토글 실패:', error);
       alert('카메라 권한이 필요합니다. 브라우저 설정에서 카메라 접근을 허용해주세요.');
     }
   };
@@ -1262,7 +1166,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   // 소음 억제 토글
   const toggleNoiseSuppression = () => {
     setNoiseSuppressionEnabled(!noiseSuppressionEnabled);
-    console.log('소음 억제:', !noiseSuppressionEnabled ? 'ON' : 'OFF');
   };
 
   // 통합 룸 나가기 함수 (isEndCall: 종료버튼 클릭 여부)
@@ -1283,7 +1186,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       const stream = localVideoRef.current.srcObject;
       stream.getTracks().forEach(track => {
         track.stop();
-        console.log('[미디어 정리] 트랙 중지:', track.kind);
       });
       localVideoRef.current.srcObject = null;
     }
@@ -1403,7 +1305,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   }
 
   // 미디어 테스트 화면
-  if (showMediaTest && !isGeneratingReport) {
+  if (showMediaTest && !isGeneratingReport && !isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#F5F2ED] via-[#E8DCC0] to-[#D6CDB8] flex items-center justify-center p-4">
         <div className="bg-[#FEFCF8] rounded-lg shadow-xl max-w-4xl w-full">
@@ -1670,12 +1572,22 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
                       surprised: '놀람',
                       neutral: '평온'
                     };
+
+                    // 감정별 이모지
+                    const emotionEmojis = {
+                      happy: '😊',
+                      sad: '😢',
+                      angry: '😠',
+                      surprised: '😲',
+                      neutral: '😌'
+                    };
                     
                     return (
                       <div key={name} className="text-center">
-                        <div className={`text-xs font-medium ${
+                        <div className={`text-sm font-bold ${
                           score > 50 ? 'text-red-600' : 'text-[#5C351A]'
                         }`}>
+                          <span className="text-lg mr-1">{emotionEmojis[emotion] || '😐'}</span>
                           {emotionLabels[emotion] || emotion}: {score}%
                         </div>
                       </div>

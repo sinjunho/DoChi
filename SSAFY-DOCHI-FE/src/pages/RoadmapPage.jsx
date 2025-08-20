@@ -11,7 +11,6 @@ const RoadmapPage = () => {
   
   // 분석 결과 로드 및 동적 스텝 생성
   useEffect(() => {
-    console.log('🔍 로드맵 데이터 로드 시작');
     
     // ConflictDetailPage나 ConflictAnalysisResultPage에서 설정된 분석 데이터 확인
     const analysisData = sessionStorage.getItem('conflictAnalysisData');
@@ -20,41 +19,29 @@ const RoadmapPage = () => {
     const tempAiSummary = sessionStorage.getItem('tempAiSummary');
     const tempAiSolutions = sessionStorage.getItem('tempAiSolutions');
     
-    console.log('📊 SessionStorage 확인:');
-    console.log('- conflictAnalysisData:', analysisData ? 'exists' : 'not found');
-    console.log('- tempAiSummary:', tempAiSummary ? 'exists' : 'not found');
-    console.log('- tempAiSolutions:', tempAiSolutions ? 'exists' : 'not found');
     
     if (analysisData) {
       try {
         const parsedData = JSON.parse(analysisData);
-        console.log('✅ 분석 데이터 파싱 성공:', parsedData);
         setConflictAnalysis(parsedData);
         
         // AI 분석 결과로부터 동적 스텝 생성
         if (parsedData.recommendedActions || parsedData.recommended_actions) {
-          console.log('🚀 AI 추천 액션 발견, 동적 스텝 생성 중...');
           const recommendedActions = parsedData.recommendedActions || parsedData.recommended_actions;
-          console.log('추천 액션 데이터:', recommendedActions);
           
           const steps = createDynamicSteps(recommendedActions);
           setDynamicSteps(steps);
         } else {
-          console.log('⚠️ 추천 액션 없음 - 기본 스텝 사용');
           setDynamicSteps(getDefaultSteps());
         }
       } catch (error) {
-        console.error('❌ 분석 데이터 파싱 에러:', error);
         setDynamicSteps(getDefaultSteps());
       }
     } else if (tempAiSummary && tempAiSolutions) {
       // ConflictAnalysisResultPage에서 온 경우, 기본 AI 분석 결과를 활용
-      console.log('📝 기본 AI 분석 결과를 기반으로 로드맵 생성');
-      console.log('AI Solutions:', tempAiSolutions);
       
       // 기본 AI 솔루션을 파싱하여 로드맵 단계로 변환
       const solutions = tempAiSolutions.split('\n').filter(line => line.trim().length > 0);
-      console.log('파싱된 솔루션:', solutions);
       
       if (solutions.length > 0) {
         const simplifiedActions = {
@@ -65,28 +52,23 @@ const RoadmapPage = () => {
           alternative: solutions.slice(Math.ceil(solutions.length * 4 / 5))
         };
         
-        console.log('생성된 단계별 액션:', simplifiedActions);
         const steps = createDynamicSteps(simplifiedActions);
         setDynamicSteps(steps);
       } else {
-        console.log('📋 AI 솔루션이 비어있음 - 기본 스텝 사용');
         setDynamicSteps(getDefaultSteps());
       }
     } else {
-      console.log('📋 분석 데이터 없음 - 기본 스텝 사용');
       setDynamicSteps(getDefaultSteps());
     }
   }, []);
 
   // AI 분석 결과를 기반으로 동적 스텝 생성
   const createDynamicSteps = (recommendedActions) => {
-    console.log('🔨 createDynamicSteps 호출, 입력 데이터:', recommendedActions);
     
     let processedActions;
     
     // recommendedActions가 배열인 경우 단계별로 나누기
     if (Array.isArray(recommendedActions)) {
-      console.log('📋 배열 형태의 추천 액션을 단계별로 분할');
       const actions = recommendedActions.filter(action => action && action.trim().length > 0);
       processedActions = {
         immediate: actions.slice(0, Math.ceil(actions.length / 5)),
@@ -96,10 +78,8 @@ const RoadmapPage = () => {
         alternative: actions.slice(Math.ceil(actions.length * 4 / 5))
       };
     } else if (typeof recommendedActions === 'object' && recommendedActions !== null) {
-      console.log('🗂️ 객체 형태의 추천 액션 사용');
       processedActions = recommendedActions;
     } else {
-      console.log('⚠️ 예상치 못한 추천 액션 형태');
       processedActions = {
         immediate: [],
         shortTerm: [],
@@ -109,7 +89,6 @@ const RoadmapPage = () => {
       };
     }
     
-    console.log('✅ 처리된 액션 데이터:', processedActions);
     
     const steps = [
       {
@@ -159,7 +138,6 @@ const RoadmapPage = () => {
       }
     ];
     
-    console.log('🎯 최종 생성된 스텝:', steps);
     return steps;
   };
 
@@ -258,11 +236,10 @@ const RoadmapPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 relative" style={{ zoom: '0.85' }}>
       {/* 전체 배경 컨테이너 */}
-      <div className="absolute inset-0">
+      <div className="fixed inset-0 z-0">
         <div 
-          className="absolute top-0 left-0 w-full" 
+          className="absolute top-0 left-0 w-full h-full" 
           style={{ 
-            height: '100%',
             background: 'linear-gradient(to bottom, rgb(248, 214, 179), white)',
             opacity: 0.14
           }}

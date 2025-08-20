@@ -244,7 +244,6 @@ const CreatePostPage = () => {
     
     // 한 번만 실행되도록 제어
     if ((prefilledData || conflictData) && !hasPrefilledData) {
-      console.log("📥 전달된 데이터:", { prefilledData, conflictData, targetCategory, shouldGenerateAI });
       setHasPrefilledData(true); // prefilled 상태 설정
       
       if (prefilledData) {
@@ -276,7 +275,6 @@ const CreatePostPage = () => {
       }
     } else if (!prefilledData && !conflictData && !hasPrefilledData) {
       // 새로 접근한 경우에는 빈 폼으로 시작 (가이드는 placeholder에서 표시)
-      console.log("🆕 새로운 글 작성, 빈 폼으로 시작");
       setFormData(prev => ({
         ...prev,
         title: '',
@@ -295,7 +293,6 @@ const CreatePostPage = () => {
     const situationMatch = content.match(/📌 상황:\s*([^🎯💢]*)/);
     if (situationMatch && situationMatch[1]) {
       const conflictDescription = situationMatch[1].trim();
-      console.log("🔍 추출된 갈등 상황:", conflictDescription);
       return {
         situation: conflictDescription,
         originalContent: content
@@ -306,9 +303,6 @@ const CreatePostPage = () => {
   };
 
   // formData 변화 모니터링 (디버깅용)
-  useEffect(() => {
-    console.log('🔍 formData 상태 변화:', formData);
-  }, [formData]);
 
   const categories = [
     { value: 'GENERAL', label: '자유게시판', color: '#7F5539', gradient: 'linear-gradient(135deg, #7F5539 0%, #a06d4d 100%)' },
@@ -328,8 +322,6 @@ const CreatePostPage = () => {
 
   // 카테고리별 AI 제목/내용 생성
   const generateCategoryContent = async (category) => {
-    console.log("🚀 generateCategoryContent 함수 시작:", category);
-    console.log("🔍 갈등 컨텍스트 확인:", window.conflictContext);
     setIsGenerating(true);
     
     try {
@@ -338,11 +330,9 @@ const CreatePostPage = () => {
       const oldConflictSituation = window.conflictContext?.situation;
       const hasRealConflict = newConflictData || (oldConflictSituation && oldConflictSituation.length > 10);
       
-      console.log("🎯 실제 갈등 상황 사용 여부:", hasRealConflict);
       
       // 갈등 데이터가 없으면 AI 호출 없이 빈 폼으로 설정 (placeholder에서 가이드 표시)
       if (!hasRealConflict) {
-        console.log("📋 갈등 데이터 없음 - 빈 폼으로 설정 (가이드는 placeholder에서 표시)");
         setFormData(prev => ({
           ...prev,
           category: category,
@@ -355,9 +345,6 @@ const CreatePostPage = () => {
       
       // 갈등 데이터가 있을 때만 로그 출력 및 AI 호출 진행
       if (newConflictData) {
-        console.log("📝 사용할 새 갈등 데이터:", newConflictData);
-      } else if (oldConflictSituation) {
-        console.log("📝 사용할 기존 갈등 상황:", oldConflictSituation);
       }
       
       // 갈등 데이터에 따른 프롬프트 구성
@@ -433,11 +420,9 @@ const CreatePostPage = () => {
           content: result.data?.content || ''
         }));
       } else {
-        console.log('🔄 AI API 실패, 기본 템플릿 사용');
         // 백엔드 API가 없으면 갈등 데이터가 있을 때만 템플릿 사용, 없으면 빈 폼
         if (hasRealConflict) {
           const templates = getCategoryTemplate(category, true);
-          console.log('📋 갈등 데이터 있음 - 기본 템플릿 적용:', templates);
           setFormData(prev => ({
             ...prev,
             category: category,
@@ -445,7 +430,6 @@ const CreatePostPage = () => {
             content: templates.content
           }));
         } else {
-          console.log('📋 갈등 데이터 없음 - 빈 폼으로 설정');
           setFormData(prev => ({
             ...prev,
             category: category,
@@ -455,11 +439,9 @@ const CreatePostPage = () => {
         }
       }
     } catch (error) {
-      console.error('❌ AI 콘텐츠 생성 오류:', error);
       // 오류 시 갈등 데이터가 있을 때만 템플릿 사용, 없으면 빈 폼
       if (hasRealConflict) {
         const templates = getCategoryTemplate(category, true);
-        console.log('📋 오류 시 갈등 데이터 있음 - 기본 템플릿 적용:', templates);
         setFormData(prev => ({
           ...prev,
           category: category,
@@ -467,7 +449,6 @@ const CreatePostPage = () => {
           content: templates.content
         }));
       } else {
-        console.log('📋 오류 시 갈등 데이터 없음 - 빈 폼으로 설정');
         setFormData(prev => ({
           ...prev,
           category: category,
@@ -476,7 +457,6 @@ const CreatePostPage = () => {
         }));
       }
     } finally {
-      console.log('✅ generateCategoryContent 완료, isGenerating = false');
       setIsGenerating(false);
     }
   };
@@ -493,16 +473,12 @@ const CreatePostPage = () => {
   const handleCategoryChange = async (e) => {
     const { name, value } = e.target;
     
-    console.log("🎯 카테고리 변경:", { name, value, currentHasPrefilledData: hasPrefilledData });
-    console.log("🔍 현재 location.state:", location.state);
     
     // 카테고리 변경 시 항상 해당 카테고리의 템플릿 적용
     if (name === 'category') {
-      console.log("✨ 카테고리 변경 - 새 템플릿 적용:", value);
       
       // 갈등 공유 상태 초기화 (prefilled 상태 해제)
       if (hasPrefilledData) {
-        console.log("🔄 갈등 공유 상태 초기화 - prefilled 해제");
         setHasPrefilledData(false);
         window.history.replaceState({}, '', window.location.pathname);
       }
@@ -541,7 +517,6 @@ const CreatePostPage = () => {
       const tempId = sessionStorage.getItem('currentTempId') || location.state?.conflictData?.tempId;
       
       if (shouldSave && tempId) {
-        console.log('🎯 갈등카드 자동 저장 시작... tempId:', tempId);
         
         try {
           // tempId로 갈등 저장 시도
@@ -554,12 +529,10 @@ const CreatePostPage = () => {
           });
 
           if (saveResponse.ok) {
-            console.log('✅ 갈등카드가 자동으로 저장되었습니다.');
             // 저장 성공 후 sessionStorage 클리어
             sessionStorage.removeItem('shouldSaveConflictCard');
             sessionStorage.removeItem('currentTempId');
           } else {
-            console.log('⚠️ tempId 저장 실패, 대체 API 사용 시도');
             // tempId 저장 실패 시 기본 갈등 생성 API 사용
             const conflictCreateData = {
               title: sessionStorage.getItem('tempTitle') || '갈등 제목',
@@ -576,7 +549,6 @@ const CreatePostPage = () => {
               aiSummary: sessionStorage.getItem('tempAiSummary') || '분석 결과'
             };
 
-            console.log('📦 갈등 생성 데이터:', conflictCreateData);
 
             const createResponse = await fetch(`${API_BASE_URL}/conflict/create`, {
               method: 'POST',
@@ -588,39 +560,30 @@ const CreatePostPage = () => {
             });
 
             if (createResponse.ok) {
-              console.log('✅ 갈등카드가 자동으로 저장되었습니다. (대체 API 사용)');
               // 저장 성공 후 sessionStorage 클리어
               sessionStorage.removeItem('shouldSaveConflictCard');
               sessionStorage.removeItem('currentTempId');
             } else {
-              console.error('❌ 갈등 생성 API 실패:', await createResponse.text());
             }
           }
         } catch (saveError) {
-          console.error('갈등카드 저장 중 오류 발생:', saveError);
           // 갈등카드 저장 실패해도 게시글은 계속 작성
         }
       } else {
-        console.log('🔄 갈등카드 저장 건너뛰기 (shouldSave:', shouldSave, ', tempId:', tempId, ')');
       }
       
       // 게시글 작성
       const result = await communityApi.createPost(formData);
-      console.log('게시글 작성 결과:', result);
       
       // 다양한 응답 구조에 대응
       const newPostId = result?.data?.id || result?.id || result?.postId || result?.post?.id;
-      console.log('추출된 게시글 ID:', newPostId);
       
       if (newPostId) {
-        console.log('게시글 상세 페이지로 이동:', `/community/post/${newPostId}`);
         navigate(`/community/post/${newPostId}`);
       } else {
-        console.log('게시글 ID를 찾을 수 없어 목록으로 이동');
         navigate('/community');
       }
     } catch (error) {
-      console.error('게시글 작성 실패:', error);
     } finally {
       setIsLoading(false);
     }

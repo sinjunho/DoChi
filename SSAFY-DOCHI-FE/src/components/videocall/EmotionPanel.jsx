@@ -40,11 +40,11 @@ const EmotionPanel = ({
   };
 
   return (
-    <div className="w-80 bg-white border-l border-gray-200 flex flex-col">
+    <div className="w-80 bg-white border-l-2 border-blue-300 flex flex-col shadow-lg">
       {/* 감정 분석 헤더 */}
-      <div className="p-4 border-b border-gray-200 bg-gray-50">
+      <div className="p-4 border-b-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
         <div className="flex justify-between items-center mb-2">
-          <h3 className="font-semibold text-gray-800">감정 분석</h3>
+          <h3 className="font-bold text-lg text-blue-800">🧠 감정 분석</h3>
           <button
             onClick={toggleEmotionDetection}
             className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
@@ -57,13 +57,10 @@ const EmotionPanel = ({
           </button>
         </div>
 
-        {/* 현재 감정 표시 */}
+        {/* 현재 감정 표시 - 간단한 디자인 */}
         {isEmotionDetectionActive && currentEmotion && (
-          <div className="bg-blue-50 border border-blue-200 rounded p-3">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="text-center">
-              <div className="text-4xl mb-2">
-                {emotionEmojis[currentEmotion.emotion] || '😐'}
-              </div>
               <div className={`font-medium ${getEmotionColor(currentEmotion.emotion)}`}>
                 {emotionLabels[currentEmotion.emotion] || '중립'}
               </div>
@@ -92,21 +89,21 @@ const EmotionPanel = ({
         ) : (
           <div className="space-y-2">
             {emotionHistory.slice(-10).map((emotion, index) => (
-              <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+              <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg border border-gray-200 hover:shadow-md transition-all duration-200">
                 <div className="flex items-center">
-                  <span className="text-xl mr-2">
+                  <span className="text-2xl mr-3 animate-bounce" style={{ animationDuration: '2s' }}>
                     {emotionEmojis[emotion.emotion] || '😐'}
                   </span>
                   <div>
-                    <div className={`text-sm font-medium ${getEmotionColor(emotion.emotion)}`}>
+                    <div className={`text-sm font-bold ${getEmotionColor(emotion.emotion)}`}>
                       {emotionLabels[emotion.emotion] || '중립'}
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-gray-500 bg-white px-2 py-1 rounded-full inline-block mt-1">
                       {Math.round((emotion.confidence || 0) * 100)}%
                     </div>
                   </div>
                 </div>
-                <div className="text-xs text-gray-400">
+                <div className="text-xs text-gray-500 font-medium">
                   {new Date(emotion.timestamp).toLocaleTimeString('ko-KR', {
                     hour: '2-digit',
                     minute: '2-digit'

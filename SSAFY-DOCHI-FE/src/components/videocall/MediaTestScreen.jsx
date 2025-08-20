@@ -37,7 +37,6 @@ const MediaTestScreen = ({
     try {
       await getMediaDevices();
     } catch (error) {
-      console.error('미디어 디바이스 초기화 실패:', error);
       setError('미디어 디바이스를 불러올 수 없습니다.');
     }
   };
@@ -72,7 +71,6 @@ const MediaTestScreen = ({
         setSelectedMicrophone(microphones[0].deviceId);
       }
     } catch (error) {
-      console.error('미디어 디바이스 목록 가져오기 실패:', error);
     }
   };
 
@@ -89,7 +87,6 @@ const MediaTestScreen = ({
 
       // getUserMedia는 최소 하나의 미디어(audio 또는 video)가 필요
       if (!testVideoEnabled && !testAudioEnabled) {
-        console.log('오디오와 비디오가 모두 비활성화되어 스트림을 생성하지 않습니다.');
         return;
       }
 
@@ -112,7 +109,7 @@ const MediaTestScreen = ({
       // 비디오 연결
       if (testVideoRef.current && testVideoEnabled) {
         testVideoRef.current.srcObject = stream;
-        testVideoRef.current.play().catch(console.error);
+        testVideoRef.current.play().catch(() => {});
       }
 
       // 오디오 레벨 분석 시작
@@ -121,7 +118,6 @@ const MediaTestScreen = ({
       }
 
     } catch (error) {
-      console.error('테스트 스트림 시작 실패:', error);
       setError(`미디어 접근 실패: ${error.message}`);
     } finally {
       setLoading(false);
@@ -161,7 +157,6 @@ const MediaTestScreen = ({
       
       checkAudioLevel();
     } catch (error) {
-      console.error('오디오 레벨 감지 설정 실패:', error);
     }
   };
 

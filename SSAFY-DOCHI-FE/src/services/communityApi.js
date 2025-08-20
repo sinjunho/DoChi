@@ -6,7 +6,6 @@ import { showError, showSuccess } from '../utils/errorHandler';
 const getAuthHeaders = () => {
   // ✅ 올바른 토큰 키 (accessToken)
   const token = localStorage.getItem('accessToken') || useAuthStore.getState().token;
-  console.log('🔐 사용 중인 토큰:', token ? '토큰 있음' : '토큰 없음');
   return {
     'Content-Type': 'application/json',
     ...(token && { 'Authorization': `Bearer ${token}` })
@@ -49,14 +48,12 @@ export const communityApi = {
       
       const data = await response.json();
       
-      // console.log('게시글 목록 API 응답:', data);
       
       if (!response.ok) {
         let serverMessage = '';
         try {
           serverMessage = data.message || data.error;
         } catch (parseError) {
-          console.warn('응답 JSON 파싱 실패:', parseError);
         }
         
         if (response.status === 500) {
@@ -136,7 +133,6 @@ export const communityApi = {
         pageNumber: result.pageNumber || 0
       };
     } catch (error) {
-      console.error('게시글 조회 에러:', error);
       throw error;
     }
   },
@@ -144,11 +140,9 @@ export const communityApi = {
   // 게시글 상세 조회
   async getPost(postId) {
     try {
-      // console.log('API: 게시글 상세 조회 시작, postId:', postId);
       
       // ✅ 백엔드 매핑과 일치하도록 수정
       const url = `${API_BASE_URL}/community/${postId}`;
-      // console.log('API: 요청 URL:', url);
       
       const response = await fetch(url, {
         method: 'GET',
@@ -157,10 +151,8 @@ export const communityApi = {
         }
       });
       
-      // console.log('API: 응답 상태:', response.status, response.statusText);
       
       const data = await response.json();
-      // console.log('API: 응답 데이터 전체:', data);
       
       if (!response.ok) {
         throw new Error(data.message || `HTTP Error: ${response.status}`);
@@ -179,7 +171,6 @@ export const communityApi = {
           userLikeType: likeStats.userLikeType
         };
       } catch (error) {
-        console.warn('게시글 좋아요 통계 로드 실패:', error);
         return {
           ...post,
           likeCount: 0,
@@ -188,7 +179,6 @@ export const communityApi = {
         };
       }
     } catch (error) {
-      console.error('API: 게시글 상세 조회 에러:', error);
       throw error;
     }
   },
@@ -196,7 +186,6 @@ export const communityApi = {
   // 게시글 삭제
   async deletePost(postId) {
     try {
-      console.log('🗑️ 게시글 삭제 요청:', postId);
       
       const headers = getAuthHeaders();
       const url = `${API_BASE_URL}/community/${postId}`;
@@ -206,16 +195,13 @@ export const communityApi = {
         headers: headers
       });
 
-      console.log('📊 게시글 삭제 응답 상태:', response.status, response.statusText);
       
       if (!response.ok) {
         let serverMessage = '';
         try {
           const errorData = await response.json();
-          console.log('❌ 삭제 에러 응답 데이터:', errorData);
           serverMessage = errorData.message || errorData.error;
         } catch (parseError) {
-          console.warn('에러 응답을 JSON으로 파싱할 수 없음:', parseError);
         }
         
         if (response.status === 500) {
@@ -228,11 +214,9 @@ export const communityApi = {
       }
       
       const data = await response.json();
-      console.log('✅ 게시글 삭제 성공 응답:', data);
       
       return data;
     } catch (error) {
-      console.error('❌ 게시글 삭제 에러:', error);
       throw error;
     }
   },
@@ -240,7 +224,6 @@ export const communityApi = {
   // 게시글 수정
   async updatePost(postId, postData) {
     try {
-      console.log('✏️ 게시글 수정 요청:', postId, postData);
       
       const headers = getAuthHeaders();
       const url = `${API_BASE_URL}/community/${postId}`;
@@ -257,16 +240,13 @@ export const communityApi = {
         body: JSON.stringify(requestBody)
       });
 
-      console.log('📊 게시글 수정 응답 상태:', response.status, response.statusText);
       
       if (!response.ok) {
         let serverMessage = '';
         try {
           const errorData = await response.json();
-          console.log('❌ 수정 에러 응답 데이터:', errorData);
           serverMessage = errorData.message || errorData.error;
         } catch (parseError) {
-          console.warn('에러 응답을 JSON으로 파싱할 수 없음:', parseError);
         }
         
         if (response.status === 500) {
@@ -279,11 +259,9 @@ export const communityApi = {
       }
       
       const data = await response.json();
-      console.log('✅ 게시글 수정 성공 응답:', data);
       
       return data;
     } catch (error) {
-      console.error('❌ 게시글 수정 에러:', error);
       throw error;
     }
   },
@@ -291,22 +269,17 @@ export const communityApi = {
   // 게시글 작성
   async createPost(postData) {
     try {
-      console.log('🚀 게시글 작성 요청:', postData);
-      console.log('🌐 API_BASE_URL:', API_BASE_URL);
       
       const headers = getAuthHeaders();
-      console.log('🔑 인증 헤더:', headers);
       
       // ✅ 백엔드 매핑과 일치하도록 수정 (/community)
       const url = `${API_BASE_URL}/community`;
-      console.log('📡 게시글 작성 URL:', url);
       
       const requestBody = {
         title: postData.title,
         content: postData.content,
         category: postData.category || 'GENERAL'
       };
-      console.log('📝 요청 본문:', requestBody);
       
       const response = await fetch(url, {
         method: 'POST',
@@ -314,16 +287,13 @@ export const communityApi = {
         body: JSON.stringify(requestBody)
       });
 
-      console.log('📊 게시글 작성 응답 상태:', response.status, response.statusText);
       
       if (!response.ok) {
         let serverMessage = '';
         try {
           const errorData = await response.json();
-          console.log('❌ 에러 응답 데이터:', errorData);
           serverMessage = errorData.message || errorData.error;
         } catch (parseError) {
-          console.warn('에러 응답을 JSON으로 파싱할 수 없음:', parseError);
         }
         
         if (response.status === 500) {
@@ -336,11 +306,9 @@ export const communityApi = {
       }
       
       const data = await response.json();
-      console.log('✅ 게시글 작성 성공 응답:', data);
       
       // 백엔드가 ID를 반환하지 않으면 목록에서 최신 게시글 조회
       if (!data?.data?.id && !data?.id) {
-        console.log('⚠️ 게시글 ID가 응답에 없음, 목록에서 최신 게시글 조회 시도');
         try {
           // 방금 작성한 게시글을 찾기 위해 목록 조회
           const listResponse = await fetch(`${API_BASE_URL}/community?page=0&size=1&sort=createdAt,desc`, {
@@ -354,19 +322,16 @@ export const communityApi = {
               const latestPost = listData.data.content[0];
               // 제목이 일치하면 방금 작성한 게시글로 간주
               if (latestPost.title === requestBody.title) {
-                console.log('✅ 최신 게시글 ID 찾음:', latestPost.id);
                 return { ...data, data: { ...data.data, id: latestPost.id } };
               }
             }
           }
         } catch (e) {
-          console.error('최신 게시글 조회 실패:', e);
         }
       }
       
       return data;
     } catch (error) {
-      console.error('❌ 게시글 작성 에러:', error);
       // 네트워크 에러나 기타 에러 정보 추가
       if (error.name === 'TypeError' && error.message.includes('fetch')) {
         throw new Error('서버에 연결할 수 없습니다. 네트워크 연결을 확인해주세요.');
@@ -385,7 +350,6 @@ export const commentApi = {
       const sortParam = sortType === 'likes' ? 'likeCount,desc' : 'createdAt,desc';
       const url = `${API_BASE_URL}/comments/post/${postId}?sort=${sortParam}`;
       
-      console.log('댓글 목록 조회 URL:', url);
       
       const response = await fetch(url, {
         method: 'GET',
@@ -396,35 +360,6 @@ export const commentApi = {
       
       const data = await response.json();
       
-      console.log('=== 댓글 목록 API 응답 상세 ===');
-      console.log('전체 응답:', data);
-      console.log('댓글 배열:', data.data);
-      if (data.data && data.data.length > 0) {
-        data.data.forEach((comment, index) => {
-          console.log(`댓글 ${index + 1}:`, {
-            id: comment.id,
-            content: comment.content?.substring(0, 30) + '...',
-            parentCommentId: comment.parentCommentId,
-            replies: comment.replies,
-            repliesCount: comment.replies?.length || 0,
-            createdAt: comment.createdAt,
-            userName: comment.userName || comment.userNickname
-          });
-          
-          if (comment.replies && comment.replies.length > 0) {
-            comment.replies.forEach((reply, replyIndex) => {
-              console.log(`  └─ 대댓글 ${replyIndex + 1}:`, {
-                id: reply.id,
-                content: reply.content?.substring(0, 30) + '...',
-                parentCommentId: reply.parentCommentId,
-                createdAt: reply.createdAt,
-                userName: reply.userName || reply.userNickname
-              });
-            });
-          }
-        });
-      }
-      console.log('================================');
       
       if (!response.ok) {
         throw new Error(data.message || '댓글 조회 실패');
@@ -448,7 +383,6 @@ export const commentApi = {
 
           // 대댓글이 있는 경우 처리
           if (comment.replies && Array.isArray(comment.replies) && comment.replies.length > 0) {
-            console.log(`댓글 ${comment.id}의 대댓글 ${comment.replies.length}개 처리 중...`);
             processedComment.replies = await Promise.all(
               comment.replies.map(async (reply) => {
                 try {
@@ -463,7 +397,6 @@ export const commentApi = {
                     userLikeType: replyLikeStats.userLikeType
                   };
                 } catch (error) {
-                  console.warn(`대댓글 ${reply.id} 좋아요 통계 로드 실패:`, error);
                   return {
                     ...reply,
                     author: reply.userNickname || reply.userName || `사용자${reply.userId}`,
@@ -480,7 +413,6 @@ export const commentApi = {
 
           return processedComment;
         } catch (error) {
-          console.warn(`댓글 ${comment.id} 좋아요 통계 로드 실패:`, error);
           const processedComment = {
             ...comment,
             author: comment.userNickname || comment.userName || `사용자${comment.userId}`,
@@ -513,7 +445,6 @@ export const commentApi = {
       
       return commentsWithLikes;
     } catch (error) {
-      console.error('댓글 조회 에러:', error);
       throw error;
     }
   },
@@ -534,7 +465,6 @@ export const commentApi = {
 
       const data = await response.json();
       
-      console.log('댓글 작성 API 응답:', data);
       
       if (!response.ok) {
         throw new Error(data.message || '댓글 작성 실패');
@@ -542,7 +472,6 @@ export const commentApi = {
       
       return data;
     } catch (error) {
-      console.error('댓글 작성 에러:', error);
       throw error;
     }
   },
@@ -550,7 +479,6 @@ export const commentApi = {
   // 댓글 수정
   async updateComment(commentId, content) {
     try {
-      console.log('댓글 수정 요청:', { commentId, content, userId: getCurrentUserId() });
       
       const response = await fetch(`${API_BASE_URL}/comments/${commentId}`, {
         method: 'PUT',
@@ -563,7 +491,6 @@ export const commentApi = {
 
       const data = await response.json();
       
-      console.log('댓글 수정 API 응답:', data);
       
       if (!response.ok) {
         throw new Error(data.message || '댓글 수정 실패');
@@ -571,7 +498,6 @@ export const commentApi = {
       
       return data;
     } catch (error) {
-      console.error('댓글 수정 에러:', error);
       throw error;
     }
   },
@@ -580,7 +506,6 @@ export const commentApi = {
   async deleteComment(commentId) {
     try {
       const userId = getCurrentUserId();
-      console.log('댓글 삭제 요청:', { commentId, userId });
       
       const response = await fetch(`${API_BASE_URL}/comments/${commentId}?userId=${userId}`, {
         method: 'DELETE',
@@ -592,10 +517,8 @@ export const commentApi = {
         throw new Error(data.message || '댓글 삭제 실패');
       }
       
-      console.log('댓글 삭제 성공');
       return true;
     } catch (error) {
-      console.error('댓글 삭제 에러:', error);
       throw error;
     }
   },
@@ -603,7 +526,6 @@ export const commentApi = {
   // 대댓글 작성
   async createReply(postId, parentCommentId, content) {
     try {
-      console.log('대댓글 작성 요청:', { postId, parentCommentId, content });
       
       // 먼저 실제 대댓글 API 시도
       const response = await fetch(`${API_BASE_URL}/comments`, {
@@ -619,12 +541,10 @@ export const commentApi = {
 
       const data = await response.json();
       
-      console.log('대댓글 작성 API 응답:', data);
       
       if (!response.ok) {
         // 대댓글 API가 지원되지 않으면 일반 댓글로 폴백
         if (response.status === 400 || response.status === 405) {
-          console.log('대댓글 API 미지원, 일반 댓글로 폴백');
           return await this.createComment(postId, `@답글 ${content}`);
         }
         throw new Error(data.message || '대댓글 작성 실패');
@@ -632,11 +552,9 @@ export const commentApi = {
       
       return data;
     } catch (error) {
-      console.error('대댓글 작성 에러:', error);
       
       // 네트워크 에러 등의 경우 일반 댓글로 폴백
       if (error.name === 'TypeError') {
-        console.log('네트워크 에러, 일반 댓글로 폴백');
         return await this.createComment(postId, `@답글 ${content}`);
       }
       
@@ -650,25 +568,7 @@ export const likeApi = {
   // 게시글 좋아요 토글
   async togglePostLike(postId, userId, likeType) {
     try {
-      // 🔍 디버깅 로그 추가
-      console.log('=== API 요청 디버깅 ===');
-      console.log('받은 파라미터 - postId:', postId);
-      console.log('받은 파라미터 - userId:', userId);
-      console.log('받은 파라미터 - likeType:', likeType);
-      
-      const requestBody = {
-        postId: postId,
-        userId: userId,
-        likeType: likeType
-      };
-      console.log('실제 전송 데이터:', requestBody);
-      console.log('=====================');
-      
-      // 🔑 인증 헤더 확인
       const headers = getAuthHeaders();
-      console.log('인증 헤더:', headers);
-      
-      console.log('👍 좋아요 요청 데이터:', { postId, userId, likeType });
       const response = await fetch(`${API_BASE_URL}/likes/posts`, {
         method: 'POST',
         headers: getAuthHeaders(),
@@ -681,7 +581,6 @@ export const likeApi = {
 
       const data = await response.json();
       
-      console.log('게시글 좋아요 API 응답:', data);
       
       if (!response.ok) {
         throw new Error(data.message || '좋아요 처리 실패');
@@ -689,7 +588,6 @@ export const likeApi = {
       
       return data.data || data;
     } catch (error) {
-      console.error('게시글 좋아요 에러:', error);
       throw error;
     }
   },
@@ -710,7 +608,6 @@ export const likeApi = {
 
       const data = await response.json();
       
-      console.log('댓글 좋아요 API 응답:', data);
       
       if (!response.ok) {
         throw new Error(data.message || '댓글 좋아요 처리 실패');
@@ -718,7 +615,6 @@ export const likeApi = {
       
       return data.data || data;
     } catch (error) {
-      console.error('댓글 좋아요 에러:', error);
       throw error;
     }
   },
@@ -764,7 +660,6 @@ export const likeApi = {
       
       // 성공적인 응답만 로그 출력 (에러 로그 줄이기)
       if (response.ok) {
-        // console.log('게시글 좋아요 통계 API 응답:', data);
       }
       
       return data.data || data;
@@ -818,7 +713,6 @@ export const likeApi = {
       
       // 성공적인 응답만 로그 출력
       if (response.ok) {
-        // console.log('댓글 좋아요 통계 API 응답:', data);
       }
       
       return data.data || data;

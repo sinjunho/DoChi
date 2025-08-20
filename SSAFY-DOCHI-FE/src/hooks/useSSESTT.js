@@ -39,7 +39,6 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
     if (messageCache.current.has(messageKey)) {
       const lastTime = lastMessageTime.current.get(messageKey) || 0;
       if (now - lastTime < 2000) {
-        console.log(`[중복 방지] ${source}에서 중복 메시지 감지:`, text);
         return true;
       }
     }
@@ -66,25 +65,20 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
   useEffect(() => {
     if (!roomName) return;
     
-    console.log('[SSE STT] 초기화 시작:', roomName, participantName);
     
     // SSE 연결
     const sseUrl = window.location.hostname === 'localhost'
       ? `http://localhost:8002/sse/room/${roomName}/stream`
       : `https://i13c209.p.ssafy.io/ai/sse/room/${roomName}/stream`;
     
-    console.log('[SSE STT] 연결 URL:', sseUrl);
     
     eventSourceRef.current = new EventSource(sseUrl);
     
-    eventSourceRef.current.onopen = () => {
-      console.log('[SSE STT] 연결 성공');
-    };
+    eventSourceRef.current.onopen = () => {};
     
     eventSourceRef.current.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        console.log('[SSE STT] 메시지 수신:', data);
         
         if (data.type === 'stt_result') {
           const isMyMessage = data.speaker === participantName;
@@ -96,7 +90,7 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
               return;
             }
             
-            console.log('[SSE STT] 상대방 메시지 추가:', data);
+            console.log('[STT] 상대방 메시지 수신:', data.text);
             const remoteMessage = {
               id: `sse_${Date.now()}_${Math.random()}`,
               speaker: data.speaker,
@@ -117,20 +111,15 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         
         // 연결 확인 메시지
         if (data.type === 'connected') {
-          console.log('[SSE STT] 서버 연결 확인:', data);
         }
       } catch (error) {
-        console.error('[SSE STT] 메시지 파싱 오류:', error);
       }
     };
     
     eventSourceRef.current.onerror = (error) => {
-      console.error('[SSE STT] 연결 오류:', error);
-      
       // 재연결 시도
       setTimeout(() => {
         if (eventSourceRef.current?.readyState === EventSource.CLOSED) {
-          console.log('[SSE STT] 재연결 시도...');
           initSSEConnection();
         }
       }, 5000);
@@ -139,13 +128,12 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
     // 초기 동기화 (기존 대화 불러오기)
     syncWithRedis();
     
-    // 정기 동기화 (8초마다 - 더 빠른 업데이트)
+    // 정기 동기화 (7초마다 - 더 빠른 업데이트)
     syncIntervalRef.current = setInterval(async () => {
       await syncWithRedis();
-    }, 8000);
+    }, 7000);
     
     return () => {
-      console.log('[SSE STT] 정리 시작');
       if (eventSourceRef.current) {
         eventSourceRef.current.close();
         eventSourceRef.current = null;
@@ -171,7 +159,6 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
     eventSourceRef.current = new EventSource(sseUrl);
     
     eventSourceRef.current.onopen = () => {
-      console.log('[SSE STT] 재연결 성공');
     };
     
     eventSourceRef.current.onmessage = (event) => {
@@ -195,7 +182,6 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
           conversationLogRef.current.push(remoteMessage);
         }
       } catch (error) {
-        console.error('[SSE STT] 재연결 메시지 파싱 오류:', error);
       }
     };
   };
@@ -210,12 +196,10 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
   // LiveKit Data Channel 설정
   const initLivekitDataChannel = () => {
     if (!livekitRoom) {
-      console.log('[LiveKit STT] Room 객체가 없습니다');
       return false;
     }
 
     try {
-      console.log('[LiveKit STT] Data Channel 초기화');
       
       // 기존 리스너 제거
       livekitRoom.removeAllListeners('dataReceived');
@@ -227,23 +211,17 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
           const dataString = decoder.decode(payload);
           const data = JSON.parse(dataString);
           
-          console.log('[LiveKit STT] 데이터 수신 (보조):', data);
-          
           // SSE가 주 역할, LiveKit은 보조 역할
           if (data.type === 'stt_result' && data.speaker !== participantName) {
-            console.log('[LiveKit STT] 보조 데이터 처리 중...');
             // SSE에서 처리하므로 여기서는 로그만
           }
         } catch (error) {
-          console.error('[LiveKit STT] 데이터 파싱 오류:', error);
         }
       });
 
       setLivekitConnected(true);
-      console.log('[LiveKit STT] Data Channel 초기화 완료');
       return true;
     } catch (error) {
-      console.error('[LiveKit STT] Data Channel 초기화 실패:', error);
       return false;
     }
   };
@@ -257,12 +235,10 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         ? `http://localhost:8002/sse/room/${roomName}/recent`
         : `https://i13c209.p.ssafy.io/ai/sse/room/${roomName}/recent`;
       
-      console.log('[Redis Sync] 동기화 시작:', apiUrl);
       
       const response = await fetch(apiUrl);
       if (response.ok) {
         const data = await response.json();
-        console.log('[Redis Sync] 동기화 데이터:', data);
         
         if (data.conversations && data.conversations.length > 0) {
           const redisConversations = data.conversations.map(conv => ({
@@ -299,14 +275,12 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         }
       }
     } catch (error) {
-      console.error('[Redis Sync] 동기화 실패:', error);
     }
   };
 
   // LiveKit Data Channel로 STT 결과 전송
   const sendSTTToLiveKit = (speaker, text) => {
     if (!livekitRoom || !livekitConnected) {
-      console.log('[LiveKit STT] Room이 연결되지 않음');
       return false;
     }
 
@@ -327,10 +301,8 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         topic: 'stt'
       });
       
-      console.log('[LiveKit STT] 데이터 전송 완료:', message);
       return true;
     } catch (error) {
-      console.error('[LiveKit STT] 데이터 전송 실패:', error);
       return false;
     }
   };
@@ -345,7 +317,7 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         timestamp: new Date().toISOString()
       };
 
-      console.log('[STT] FastAPI로 전송:', payload);
+      console.log('[STT] 내 메시지 전송:', payload.text);
       
       const apiUrl = window.location.hostname === 'localhost'
         ? '/ai/speech/process-conflict-chunk'
@@ -359,9 +331,7 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         body: JSON.stringify(payload)
       });
       
-      console.log('[STT] FastAPI 전송 성공');
     } catch (error) {
-      console.error('[STT] FastAPI 전송 실패:', error);
     }
   };
 
@@ -370,14 +340,12 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
     const trimmedText = finalText.trim();
     
     if (!trimmedText || trimmedText.length < 2) {
-      console.log('[STT] 텍스트가 너무 짧음:', trimmedText);
       return;
     }
 
     // 중복 방지
     const now = Date.now();
     if (trimmedText === lastSentTextRef.current && now - lastSentTimeRef.current < 2000) {
-      console.log('[STT] 중복 텍스트 무시:', trimmedText);
       return;
     }
 
@@ -471,7 +439,6 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         }
       }
     } catch (error) {
-      console.error('[코칭] 분석 실패:', error);
     }
   };
 
@@ -490,7 +457,6 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
     recognition.lang = 'ko-KR';
 
     recognition.onstart = () => {
-      console.log('[STT] 음성 인식 시작');
       setSttEnabled(true);
     };
 
@@ -532,7 +498,6 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         speechTimeoutRef.current = setTimeout(() => {
           // 3초 동안 최종 결과가 없으면 중간 결과를 전송
           if (interimTranscript) {
-            console.log('[STT] 타임아웃: 중간 결과를 최종으로 처리:', interimTranscript);
             handleSpeechResult(interimTranscript);
             setCurrentSpeech({ speaker: null, text: '' });
           }
@@ -541,14 +506,12 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
     };
 
     recognition.onerror = (event) => {
-      console.error('[STT] 음성 인식 오류:', event.error);
       if (event.error === 'not-allowed') {
         alert('마이크 권한이 필요합니다.');
       }
     };
 
     recognition.onend = () => {
-      console.log('[STT] 음성 인식 종료');
       setSttEnabled(false);
       
       if (speechTimeoutRef.current) {
@@ -585,13 +548,11 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
   // AI 중재 토글
   const toggleAIMediation = () => {
     setAiMediationEnabled(!aiMediationEnabled);
-    console.log('[AI 중재]', !aiMediationEnabled ? '활성화' : '비활성화');
   };
 
   // 코칭 토글
   const toggleCoaching = () => {
     setCoachingEnabled(!coachingEnabled);
-    console.log('[코칭]', !coachingEnabled ? '활성화' : '비활성화');
   };
 
   return {

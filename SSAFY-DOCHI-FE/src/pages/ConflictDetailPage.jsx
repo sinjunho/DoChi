@@ -27,9 +27,7 @@ const ConflictDetailPage = () => {
     
     try {
       await comfortService.exitSession(currentSessionId, currentChatRoomId);
-      console.log('대화가 성공적으로 저장되었습니다!');
     } catch (error) {
-      console.error('대화 저장 실패:', error);
       throw error;
     }
   };
@@ -60,7 +58,6 @@ const ConflictDetailPage = () => {
         navigate('/comfort');
       }
     } catch (error) {
-      console.error('토닥토닥 서비스 이동 중 오류:', error);
       // 오류가 발생해도 페이지 이동은 진행
       navigate('/comfort');
     }
@@ -100,7 +97,6 @@ const ConflictDetailPage = () => {
         
         // 작성자 확인 - 현재 로그인한 사용자와 갈등 작성자가 다른 경우 접근 차단
         if (user && conflictData.userId && user.userId !== conflictData.userId) {
-          console.log('접근 권한 없음 - 작성자:', conflictData.userId, '현재 사용자:', user.userId);
           setError('본인이 작성한 갈등만 조회할 수 있습니다.');
           setTimeout(() => {
             navigate('/mypage', { replace: true });
@@ -121,7 +117,6 @@ const ConflictDetailPage = () => {
         throw new Error('갈등 상세 정보를 불러오는데 실패했습니다.');
       }
     } catch (error) {
-      console.error('갈등 상세 조회 오류:', error);
       setError(error.message);
       // 권한 관련 오류가 아닌 경우에도 마이페이지로 리다이렉트
       if (error.message.includes('권한') || error.message.includes('작성자')) {
@@ -147,7 +142,6 @@ const ConflictDetailPage = () => {
       if (response.ok) {
         const result = await response.json();
         const analysisData = result.data || result.response?.response;
-        console.log('📊 AI 분석 결과 원본 데이터:', analysisData);
         
         // recommendedActions 파싱 처리
         if (analysisData) {
@@ -155,9 +149,7 @@ const ConflictDetailPage = () => {
           if (analysisData.recommendedActions && typeof analysisData.recommendedActions === 'string') {
             try {
               analysisData.recommendedActions = JSON.parse(analysisData.recommendedActions);
-              console.log('✅ recommendedActions 파싱 성공:', analysisData.recommendedActions);
             } catch (e) {
-              console.error('⚠️ recommendedActions 파싱 실패:', e);
               analysisData.recommendedActions = [];
             }
           }
@@ -166,9 +158,7 @@ const ConflictDetailPage = () => {
           if (analysisData.recommended_actions && typeof analysisData.recommended_actions === 'string') {
             try {
               analysisData.recommended_actions = JSON.parse(analysisData.recommended_actions);
-              console.log('✅ recommended_actions 파싱 성공:', analysisData.recommended_actions);
             } catch (e) {
-              console.error('⚠️ recommended_actions 파싱 실패:', e);
               analysisData.recommended_actions = [];
             }
           }
@@ -176,10 +166,8 @@ const ConflictDetailPage = () => {
         
         setAnalysisResult(analysisData);
       } else {
-        console.log('AI 분석 결과가 없습니다.');
       }
     } catch (error) {
-      console.error('AI 분석 결과 조회 오류:', error);
     }
   };
 
@@ -261,7 +249,6 @@ const ConflictDetailPage = () => {
         throw new Error('갈등 삭제에 실패했습니다.');
       }
     } catch (error) {
-      console.error('갈등 삭제 오류:', error);
       alert('갈등 삭제에 실패했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);
@@ -276,7 +263,6 @@ const ConflictDetailPage = () => {
       
       // 갈등 ID와 함께 화상채팅 방 생성
       const response = await videoCallApi.createRoom(conflictId);
-      console.log('화상채팅 방 생성 응답:', response); // 디버깅용
       
       // API 응답 구조에 맞게 데이터 추출
       const roomData = response.data || response;
@@ -302,7 +288,6 @@ const ConflictDetailPage = () => {
             document.body.removeChild(textArea);
           }
         } catch (clipboardError) {
-          console.log('클립보드 복사 실패:', clipboardError);
         }
         
         alert(`화상채팅 방이 생성되었습니다!\n\n방 코드: ${roomData.roomCode}\n링크: ${videoCallLink}\n\n링크가 클립보드에 복사되었습니다.\n상대방에게 공유하여 함께 참여하세요!`);
@@ -310,11 +295,9 @@ const ConflictDetailPage = () => {
         // 화상채팅 페이지로 이동
         navigate(`/video-call/${roomData.roomCode}`);
       } else {
-        console.error('roomCode가 없습니다:', roomData);
         throw new Error('방 생성에 실패했습니다.');
       }
     } catch (error) {
-      console.error('화상채팅 방 생성 오류:', error);
       alert('화상채팅 방 생성에 실패했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);
@@ -483,11 +466,6 @@ const ConflictDetailPage = () => {
     const conflictTypeText = getConflictTypeText(conflict.conflictType);
     const conflictDescription = summary.join('\n');
     
-    console.log('🚀 갈등 상세페이지에서 커뮤니티로 이동, AI 분석 데이터:', {
-      conflict: conflict,
-      summary: summary,
-      conflictTypeText: conflictTypeText
-    });
 
     // CreatePostPage로 즉시 이동하면서 갈등 데이터 전달
     navigate('/community/create', {
@@ -756,7 +734,6 @@ const ConflictDetailPage = () => {
                 onClick={() => {
                   // 분석 결과를 sessionStorage에 저장하고 로드맵으로 이동
                   if (conflict && analysisResult) {
-                    console.log('🚀 ConflictDetailPage에서 로드맵으로 데이터 전달:', analysisResult);
                     
                     // recommendedActions 처리 - 이미 fetchAnalysisResult에서 파싱됨
                     let recommendedActions = analysisResult.recommendedActions || 
@@ -767,13 +744,11 @@ const ConflictDetailPage = () => {
                     // 이미 파싱된 객체인지 확인
                     if (recommendedActions && typeof recommendedActions === 'object') {
                       // 객체 형태면 그대로 사용
-                      console.log('📋 이미 파싱된 recommendedActions 사용:', recommendedActions);
                     } else if (typeof recommendedActions === 'string') {
                       // 문자열인 경우 JSON 파싱 시도
                       try {
                         recommendedActions = JSON.parse(recommendedActions);
                       } catch (e) {
-                        console.log('recommendedActions 파싱 실패, 빈 배열 사용');
                         recommendedActions = [];
                       }
                     } else {
@@ -781,7 +756,6 @@ const ConflictDetailPage = () => {
                       recommendedActions = [];
                     }
                     
-                    console.log('📋 최종 처리된 recommendedActions:', recommendedActions);
                     
                     // ConflictAnalysisResultPage와 동일한 데이터 구조로 맞춤
                     const analysisDataForRoadmap = {
@@ -799,10 +773,8 @@ const ConflictDetailPage = () => {
                       recommendedActions: recommendedActions
                     };
                     
-                    console.log('💾 sessionStorage에 저장할 데이터:', analysisDataForRoadmap);
                     sessionStorage.setItem('conflictAnalysisData', JSON.stringify(analysisDataForRoadmap));
                   } else {
-                    console.log('⚠️ 분석 데이터가 없어서 기본 로드맵 사용');
                     // 분석 데이터가 없어도 기본 갈등 데이터는 전달
                     const basicDataForRoadmap = {
                       ...conflict,
