@@ -28,13 +28,12 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   }, [window.location.pathname]);
   
   const roomName = roomCodeFromUrl || extractedFromUrl;
-  // 실제 사용자 정보 사용: 로그인된 경우 사용자 ID, 게스트인 경우 닉네임
+  // 실제 사용자 정보 사용: 로그인된 경우 닉네임 우선, 없으면 ID, 게스트인 경우 닉네임
   const getUserIdentifier = () => {
     if (!isLoggedIn || !user) return '게스트';
     
-    
-    // userId (ssafysy) 사용 - 갈등 레포트에서 누가 말했는지 명확하게 표시
-    const identifier = user.userId || user.username || user.loginId || user.nickname || user.email ;
+    // nickname 우선, 없으면 userId - 갈등 레포트에서 더 친근하게 표시
+    const identifier = user.nickname || user.userId || user.username || user.loginId || user.email;
     
     return identifier;
   };
