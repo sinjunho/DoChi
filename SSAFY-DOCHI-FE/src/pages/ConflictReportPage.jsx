@@ -29,18 +29,19 @@ const ConflictReportPage = () => {
   }, [roomId]);
 
   const checkAccess = () => {
+    // 접근 권한 확인 임시 주석처리 - 테스트용
     // localStorage에서 해당 roomId에 대한 접근 토큰 확인
-    const accessToken = localStorage.getItem(`conflict_report_token_${roomId}`);
+    // const accessToken = localStorage.getItem(`conflict_report_token_${roomId}`);
     
-    if (!accessToken) {
-      console.log('갈등 레포트 접근 토큰이 없음:', roomId);
-      setError('이 레포트에 접근할 권한이 없습니다. 화상 통화를 완료한 후에만 접근할 수 있습니다.');
-      setLoading(false);
-      setHasAccess(false);
-      return;
-    }
+    // if (!accessToken) {
+    //   console.log('갈등 레포트 접근 토큰이 없음:', roomId);
+    //   setError('이 레포트에 접근할 권한이 없습니다. 화상 통화를 완료한 후에만 접근할 수 있습니다.');
+    //   setLoading(false);
+    //   setHasAccess(false);
+    //   return;
+    // }
     
-    console.log('갈등 레포트 접근 토큰 확인됨:', accessToken);
+    // console.log('갈등 레포트 접근 토큰 확인됨:', accessToken);
     setHasAccess(true);
     fetchReport();
   };
@@ -221,17 +222,17 @@ const ConflictReportPage = () => {
         <main className="max-w-5xl mx-auto px-4 py-12 relative z-10">
           {/* 헤더 */}
           <div className="relative mb-20">
-            {/* 오른쪽 상단에 도치 이미지 */}
-            <div className="absolute right-0 top-0 z-20">
+            {/* 오른쪽 상단에 도치 이미지 - 더 높은 위치로 이동 */}
+            <div className="absolute right-0 -top-8 z-20 hidden lg:block">
               <img 
                 src={consultantDochiImg} 
                 alt="컨설턴트 도치" 
-                className="w-56 h-56 object-contain opacity-90 hover:opacity-100 transition-opacity duration-300"
+                className="w-48 h-48 object-contain opacity-90 hover:opacity-100 transition-opacity duration-300"
               />
             </div>
             
-            {/* 중앙 정렬된 헤더 텍스트 */}
-            <div className="text-center">
+            {/* 중앙 정렬된 헤더 텍스트 - 이미지와 겹치지 않도록 마진 조정 */}
+            <div className="text-center lg:pr-48">
               <h1 className="text-5xl font-bold mb-4" style={{ 
                 background: 'linear-gradient(45deg, #BF7D2C, #FFB120)',
                 WebkitBackgroundClip: 'text',
@@ -262,10 +263,19 @@ const ConflictReportPage = () => {
                 }
               </p>
             </div>
+            
+            {/* 모바일에서 도치 이미지 - 하단에 중앙 정렬 */}
+            <div className="flex justify-center mt-8 lg:hidden">
+              <img 
+                src={consultantDochiImg} 
+                alt="컨설턴트 도치" 
+                className="w-40 h-40 object-contain opacity-90"
+              />
+            </div>
           </div>
 
           {/* 종합 요약 */}
-          <div className="p-12 mb-12">
+          <div className="p-8 lg:p-12 mb-12">
             <h3 className="text-3xl font-bold text-center mb-12" style={{
               background: 'linear-gradient(45deg, #BF7D2C, #FFB120)',
               WebkitBackgroundClip: 'text',
@@ -275,7 +285,7 @@ const ConflictReportPage = () => {
               종합 분석 요약
             </h3>
             
-            <div className="bg-white p-6 rounded-lg">
+            <div className="bg-white p-6 rounded-lg min-h-[400px]">
               <SummaryTab summary={summary} />
             </div>
           </div>
