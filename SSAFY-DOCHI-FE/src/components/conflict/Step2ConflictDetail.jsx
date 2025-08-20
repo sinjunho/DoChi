@@ -100,11 +100,13 @@ const Step2ConflictDetail = ({ formData, onChange, onNext, onPrev }) => {
             name="description"
             value={formData.description}
             onChange={handleDescChange}
-            rows={6}
+            rows={4}
             placeholder="상황, 이유, 원인 등을 자세히 작성해주세요"
             className="w-full px-6 py-4 bg-white border-2 border-gray-200 rounded-xl
               transition-all duration-200 text-base text-gray-800 resize-none
-              focus:border-amber-700 focus:outline-none focus:ring-4 focus:ring-amber-100"
+              focus:border-amber-700 focus:outline-none focus:ring-4 focus:ring-amber-100
+              min-h-[120px] max-h-[160px] overflow-y-auto"
+            style={{ scrollbarWidth: 'thin', scrollbarColor: '#8B4513 #f1f5f9' }}
           />
         </div>
 

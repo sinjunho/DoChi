@@ -13,42 +13,39 @@ const conflictTypes = [
 
 const ConflictTypeSelector = ({ value, onChange }) => {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-20">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-32">
       {conflictTypes.map((type) => (
         <button
           key={type.value}
           type="button"
           onClick={() => onChange(type.value)}
-          style={{ paddingTop: '1rem', paddingBottom: '1rem', paddingLeft: '0.5rem', paddingRight: '0.5rem' }}
           className={`
-            relative rounded-2xl border-2 transition-all duration-200 min-h-[340px] flex flex-col justify-center
+            relative rounded-2xl border-2 transition-all duration-200 h-[240px] flex flex-col items-center overflow-hidden
             ${value === type.value 
               ? 'border-orange-500 bg-orange-50 shadow-lg transform scale-105' 
               : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
             }
           `}
         >
-          <div className="mb-5 flex-shrink-0" style={{ height: '160px' }}>
+          <div className="h-[140px] w-full flex items-center justify-center p-2">
             {type.icon === '🎲' ? (
-              <div className="text-8xl flex items-center justify-center h-full">{type.icon}</div>
+              <div className="text-5xl">{type.icon}</div>
             ) : (
               <img 
                 src={type.icon} 
                 alt={type.label} 
-                className={`mx-auto object-contain ${
+                className={`object-contain max-w-full max-h-full ${
                   type.value === 'ONLINE' || type.value === 'COUPLE'  || type.value === 'ETC'
-                    ? 'w-32 h-32' 
-                    : 'w-40 h-40'
+                    ? 'w-20 h-20' 
+                    : 'w-24 h-24'
                 }`}
-                style={{ 
-                  maxWidth: type.value === 'ONLINE' || type.value === 'COUPLE' || type.value === 'ETC' ? '125px' : '155px', 
-                  maxHeight: type.value === 'ONLINE' || type.value === 'COUPLE' || type.value === 'ETC' ? '125px' : '155px' 
-                }}
               />
             )}
           </div>
-          <div className="font-bold text-xl mb-2">{type.label}</div>
-          <div className="text-base text-gray-600">{type.description}</div>
+          <div className="h-[100px] w-full flex flex-col justify-center items-center px-2 py-2">
+            <div className="font-bold text-lg mb-1 text-center">{type.label}</div>
+            <div className="text-sm text-gray-600 text-center leading-tight">{type.description}</div>
+          </div>
           {value === type.value && (
             <div className="absolute top-2 right-2">
               <div className="w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center">

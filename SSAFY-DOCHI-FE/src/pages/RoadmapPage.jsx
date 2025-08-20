@@ -234,7 +234,16 @@ const RoadmapPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 relative" style={{ zoom: '0.85' }}>
+    <div 
+      className="bg-gradient-to-br from-orange-50 via-white to-yellow-50 relative" 
+      style={{ 
+        zoom: '0.9',
+        minHeight: '100vh',
+        paddingBottom: '3rem',
+        background: 'linear-gradient(to bottom right, rgb(255 247 237), rgb(255 255 255), rgb(254 249 195))',
+        backgroundAttachment: 'fixed'
+      }}
+    >
       {/* 전체 배경 컨테이너 */}
       <div className="fixed inset-0 z-0">
         <div 
@@ -247,7 +256,7 @@ const RoadmapPage = () => {
       </div>
 
       {/* 메인 컨텐츠 */}
-      <main className="max-w-5xl mx-auto px-3 py-10 relative z-10">
+      <main className="max-w-6xl mx-auto px-4 py-6 relative z-10">
         {/* 헤더 */}
         <div className="flex flex-row items-center justify-between text-3xl font-bold mb-4 py-2 px-6" style={{ color: '#8B4513' }}>
           <div className="flex items-center gap-4">
@@ -278,17 +287,17 @@ const RoadmapPage = () => {
           )}
         </div>
 
-        <div className="flex flex-wrap justify-between gap-5">
+        <div className="flex flex-wrap justify-between gap-6">
           {/* 왼쪽: 단계 목록 */}
-          <div className="w-1/4">
-            <div className="bg-white p-5">
-              <h4 className="font-bold text-lg mb-3" style={{ color: '#8B4513' }}>📋 단계별 가이드</h4>
-              <div className="space-y-2">
+          <div className="w-1/3">
+            <div className="bg-white p-5 rounded-xl shadow-lg">
+              <h4 className="font-bold text-lg mb-4" style={{ color: '#8B4513' }}>📋 단계별 가이드</h4>
+              <div className="space-y-3">
                 {steps.map((step) => (
                   <div 
                     key={step.id}
-                    className={`p-2 rounded cursor-pointer transition-all transform hover:-translate-y-1 ${
-                      currentStep === step.id ? 'ring-4' : ''
+                    className={`p-3 rounded-lg cursor-pointer transition-all transform hover:-translate-y-1 ${
+                      currentStep === step.id ? 'ring-2' : ''
                     }`}
                     style={{
                       background: currentStep === step.id ? step.color : '#FFFFFF',
@@ -313,9 +322,9 @@ const RoadmapPage = () => {
                     }}
                     onClick={() => handleStepClick(step.id)}
                   >
-                    <div className="flex items-center pl-5 gap-4">
+                    <div className="flex items-center gap-3">
                       <div 
-                        className="w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs text-white"
+                        className="w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm text-white"
                         style={{ 
                           backgroundColor: currentStep === step.id ? 'rgba(255,255,255,0.2)' : step.color
                         }}
@@ -324,7 +333,7 @@ const RoadmapPage = () => {
                       </div>
                       <div>
                         <h4 className="font-bold text-base">{step.title}</h4>
-                        <p className="text-sm opacity-90">{step.period}</p>
+                        <p className="text-xs opacity-90">{step.period}</p>
                       </div>
                     </div>
                   </div>
@@ -334,13 +343,13 @@ const RoadmapPage = () => {
           </div>
 
           {/* 오른쪽: 선택된 단계 상세 내용 */}
-          <div className="w-5/7">
-            <div className="bg-white p-8">
-              <div className="px-5 py-5">
+          <div className="w-7/12">
+            <div className="bg-white p-6 rounded-xl shadow-lg">
+              <div className="px-3 py-3">
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="flex gap-3 items-start flex-1 min-w-0">
                     <span
-                      className="text-white text-xs px-2 py-1 rounded font-medium flex-shrink-0"
+                      className="text-white text-xs px-3 py-1 rounded font-medium flex-shrink-0"
                       style={{ 
                         background: currentStepData.color
                       }}
@@ -355,28 +364,28 @@ const RoadmapPage = () => {
                     </h4>
                   </div>
                   
-                  <div className="flex flex-col items-end gap-1 text-base flex-shrink-0" style={{ color: '#666666' }}>
+                  <div className="flex flex-col items-end gap-1 text-sm flex-shrink-0" style={{ color: '#666666' }}>
                     <span className="whitespace-nowrap">⏱️ {currentStepData.period}</span>
                   </div>
                 </div>
                 
                 <div className="mb-4">
-                  <p className="text-lg leading-relaxed" style={{ color: '#666666' }}>
+                  <p className="text-base leading-relaxed" style={{ color: '#666666' }}>
                     {currentStepData.description}
                   </p>
                 </div>
 
-                <div className="mb-6">
-                  <p className="text-lg leading-relaxed" style={{ color: '#333333' }}>
+                <div className="mb-5">
+                  <p className="text-base leading-relaxed" style={{ color: '#333333' }}>
                     {currentStepData.content}
                   </p>
                 </div>
 
                 <div className="border-l-4 pl-4 mb-6" style={{ borderColor: currentStepData?.color || '#333' }}>
-                  <h4 className="text-xl font-bold mb-3" style={{ color: '#333333' }}>
+                  <h4 className="text-lg font-bold mb-3" style={{ color: '#333333' }}>
                     이 단계에서 해야 할 일
                   </h4>
-                  <ul className="space-y-2 text-base" style={{ color: '#666666' }}>
+                  <ul className="space-y-2 text-sm" style={{ color: '#666666' }}>
                     {currentStepData && currentStepData.actions && currentStepData.actions.length > 0 ? (
                       currentStepData.actions.map((action, idx) => (
                         <li key={idx} className="flex items-start gap-2">
@@ -393,12 +402,89 @@ const RoadmapPage = () => {
                   </ul>
                 </div>
 
+                {/* 추가 실용적인 조언 섹션 */}
+                <div className="bg-gray-50 p-4 rounded-lg mb-4">
+                  <h5 className="font-semibold text-base mb-2" style={{ color: '#333333' }}>💡 실용적인 조언</h5>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    {currentStepData.id === 1 && (
+                      <>
+                        <p>• 감정이 격해질 때는 10초간 깊게 숨을 쉬며 마음을 가라앉혀보세요</p>
+                        <p>• "나는 지금 화가 났다"고 감정을 인정하고 수용하는 것부터 시작하세요</p>
+                        <p>• 상대방에게 바로 반응하지 말고 잠시 시간을 갖고 생각해보세요</p>
+                      </>
+                    )}
+                    {currentStepData.id === 2 && (
+                      <>
+                        <p>• 문제 해결에 집중하되, 서로를 비난하지 않는 대화 방식을 선택하세요</p>
+                        <p>• "너는 항상..." 같은 절대적 표현 대신 구체적 상황에 대해 이야기하세요</p>
+                        <p>• 상대방의 입장에서 한 번 더 생각해보는 시간을 가져보세요</p>
+                      </>
+                    )}
+                    {currentStepData.id === 3 && (
+                      <>
+                        <p>• 신뢰 회복은 시간이 걸리는 과정임을 인정하고 서두르지 마세요</p>
+                        <p>• 작은 약속부터 지켜나가며 점진적으로 관계를 회복해나가세요</p>
+                        <p>• 과거의 실수를 반복하지 않기 위한 구체적인 방법을 함께 논의하세요</p>
+                      </>
+                    )}
+                    {currentStepData.id === 4 && (
+                      <>
+                        <p>• 정기적인 소통의 시간을 만들어 서로의 상황을 공유하세요</p>
+                        <p>• 갈등 예방을 위한 규칙이나 원칙을 함께 만들어보세요</p>
+                        <p>• 관계 발전을 위해 새로운 추억을 만들어나가는 활동을 계획해보세요</p>
+                      </>
+                    )}
+                    {currentStepData.id === 5 && (
+                      <>
+                        <p>• 모든 관계가 회복되는 것은 아님을 인정하고 현실적으로 접근하세요</p>
+                        <p>• 자신의 정신건강과 웰빙을 우선시하는 선택도 필요할 수 있습니다</p>
+                        <p>• 전문가의 도움이나 주변 지인의 조언을 구하는 것도 고려해보세요</p>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* 예상 소요 시간과 난이도 */}
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="bg-blue-50 p-3 rounded-lg">
+                    <h6 className="font-semibold text-sm text-blue-800 mb-1">예상 소요 시간</h6>
+                    <p className="text-xs text-blue-700">
+                      {currentStepData.id === 1 && '즉시 ~ 1일'}
+                      {currentStepData.id === 2 && '1-2주'}
+                      {currentStepData.id === 3 && '1-3개월'}
+                      {currentStepData.id === 4 && '3개월 이상'}
+                      {currentStepData.id === 5 && '상황에 따라 다름'}
+                    </p>
+                  </div>
+                  <div className="bg-orange-50 p-3 rounded-lg">
+                    <h6 className="font-semibold text-sm text-orange-800 mb-1">실행 난이도</h6>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((level) => (
+                        <div
+                          key={level}
+                          className="w-2 h-2 rounded-full"
+                          style={{
+                            backgroundColor: level <= currentStepData.id ? '#fb923c' : '#fed7aa'
+                          }}
+                        />
+                      ))}
+                      <span className="text-xs text-orange-700 ml-1">
+                        {currentStepData.id === 1 && '쉬움'}
+                        {currentStepData.id === 2 && '보통'}
+                        {currentStepData.id === 3 && '보통'}
+                        {currentStepData.id === 4 && '어려움'}
+                        {currentStepData.id === 5 && '매우 어려움'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
                 {/* 네비게이션 버튼 */}
                 <div className="flex justify-between pt-4">
                   <button
                     onClick={() => currentStep > 1 && setCurrentStep(currentStep - 1)}
                     disabled={currentStep === 1}
-                    className="px-4 py-2 rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                    className="px-6 py-3 rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow"
                     style={{ 
                       backgroundColor: currentStep === 1 ? '#d1d5db' : '#8B4513',
                       color: '#FFFFFF'
@@ -410,7 +496,7 @@ const RoadmapPage = () => {
                   <button
                     onClick={() => currentStep < 5 && setCurrentStep(currentStep + 1)}
                     disabled={currentStep === 5}
-                    className="px-4 py-2 rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                    className="px-6 py-3 rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow"
                     style={{ 
                       backgroundColor: currentStep === 5 ? '#d1d5db' : currentStepData.color,
                       color: '#FFFFFF'

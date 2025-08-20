@@ -182,7 +182,7 @@ const ConflictCreatePage = () => {
         };
       case 4:
         return {
-          title: "AI 분석 중",
+          title: "참견도치가 분석중",
           description: "갈등 상황을 분석하고 맞춤형 해결방안을 생성하고 있습니다"
         };
       default:
@@ -196,7 +196,13 @@ const ConflictCreatePage = () => {
   const stepInfo = getStepInfo(currentStep);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50" style={{ zoom: '0.75' }}>
+    <div style={{ 
+      zoom: '0.75', 
+      minHeight: 'max(100vh, 1200px)',
+      paddingBottom: '10rem',
+      background: 'linear-gradient(to bottom right, rgb(255 247 237), rgb(255 255 255), rgb(254 249 195))',
+      backgroundAttachment: 'fixed'
+    }}>
       <div className="max-w-6xl mx-auto px-4 py-12">
         {/* 상단 네비게이션 및 제목 */}
         <div className="relative mb-8">
@@ -226,7 +232,7 @@ const ConflictCreatePage = () => {
         </div>
 
         {/* Main Content Area */}
-        <div className="bg-white rounded-3xl p-8 pt-4 min-h-[700px] relative" style={{ transform: 'scale(0.9)', transformOrigin: 'top center' }}>
+        <div className="bg-white rounded-3xl p-8 pt-4 min-h-[700px] relative overflow-hidden mb-8" style={{ transform: 'scale(0.9)', transformOrigin: 'top center' }}>
           {/* 고슴도치 이미지 - 왼쪽 하단 */}
           <div className="absolute bottom-6 left-6" style={{ zIndex: -1 }}>
             <img src={hedgehogImg} alt="고슴도치" className="w-48 h-48 object-contain opacity-80" />
@@ -263,7 +269,7 @@ const ConflictCreatePage = () => {
 
           {/* Step 4: AI 분석 로딩 화면 */}
           {currentStep === 4 && (
-            <div className="flex flex-col items-center justify-center min-h-[500px] text-center">
+            <div className="flex flex-col items-center justify-center min-h-[650px] text-center">
               {/* 로딩 스피너 */}
               <div className="mb-8">
                 <LoadingSpinner type="gif" size="xlarge" />
@@ -272,7 +278,7 @@ const ConflictCreatePage = () => {
               {/* 로딩 메시지 */}
               <h3 className="text-2xl font-bold text-gray-800 mb-4">
                 <span className="bg-[linear-gradient(108deg,rgba(191,125,44,1)_0%,rgba(139,69,19,1)_100%)] [-webkit-background-clip:text] bg-clip-text [-webkit-text-fill-color:transparent] [text-fill-color:transparent]">
-                  참견도치가 갈등을 분석하고 있어요
+                  참견도치가 분석중입니다
                 </span>
               </h3>
                             
