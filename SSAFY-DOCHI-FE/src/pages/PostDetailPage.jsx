@@ -351,7 +351,6 @@ const PostDetailPage = () => {
 
     try {
       await communityApi.deletePost(postId);
-      alert('게시글이 삭제되었습니다.');
       navigate('/community');
     } catch (error) {
       console.error('게시글 삭제 실패:', error);
@@ -394,12 +393,12 @@ const PostDetailPage = () => {
         category: editCategory
       });
       
-      setPost(updatedPost);
+      // 게시글 데이터 다시 로드
+      const refreshedPost = await communityApi.getPost(postId);
+      setPost(refreshedPost);
       setIsEditMode(false);
-      alert('게시글이 수정되었습니다.');
     } catch (error) {
       console.error('게시글 수정 실패:', error);
-      alert('게시글 수정에 실패했습니다.');
     } finally {
       setIsUpdating(false);
     }
@@ -546,7 +545,6 @@ const PostDetailPage = () => {
       setEditingCommentText('');
     } catch (error) {
       console.error('댓글 수정 실패:', error);
-      alert('댓글 수정에 실패했습니다.');
     }
   };
 
