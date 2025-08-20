@@ -12,7 +12,7 @@ public interface CommunityDao {
     void insert(Community community);
     void update(Community community);
     void softDelete(Long id);
-    CommunityResDto findById(Long id);
+    CommunityResDto findById(Map<String, Object> params);
     void incrementViewCount(Long id);
     List<CommunityResDto> findAllWithPaging(Map<String, Object> params);
     int getTotalCount(Map<String, Object> params);

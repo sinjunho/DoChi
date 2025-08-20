@@ -15,6 +15,10 @@
         <result property="tags" column="tags"/>
         <result property="createdAt" column="createdAt"/>
         <result property="updatedAt" column="updatedAt"/>
+        <!-- 좋아요 통계 필드 추가 -->
+        <result property="likeCount" column="likeCount"/>
+        <result property="dislikeCount" column="dislikeCount"/>
+        <result property="userLikeType" column="userLikeType"/>
     </resultMap>
 
     <insert id="insert" parameterType="com.ssafy.dochi.community.domain.Community">
@@ -44,12 +48,21 @@
         UPDATE community_posts SET view_count = view_count + 1 WHERE id = #{id}
     </update>
 
-    <select id="findById" parameterType="long" resultMap="CommunityResultMap">
+    <select id="findById" parameterType="map" resultMap="CommunityResultMap">
         SELECT
         cp.id, cp.user_id as userId, u.nickname as author, cp.category, cp.title, cp.content, 
         cp.view_count as viewCount, cp.comment_count as commentCount, cp.tags,
         DATE_FORMAT(cp.created_at, '%Y-%m-%d %H:%i:%s') as createdAt,
-        DATE_FORMAT(cp.updated_at, '%Y-%m-%d %H:%i:%s') as updatedAt
+        DATE_FORMAT(cp.updated_at, '%Y-%m-%d %H:%i:%s') as updatedAt,
+        <!-- 좋아요 통계 서브쿼리 추가 -->
+        (SELECT COALESCE(COUNT(*), 0) FROM post_likes pl WHERE pl.post_id = cp.id AND pl.like_type = 'LIKE') as likeCount,
+        (SELECT COALESCE(COUNT(*), 0) FROM post_likes pl WHERE pl.post_id = cp.id AND pl.like_type = 'DISLIKE') as dislikeCount,
+        <if test="userId != null">
+            (SELECT pl.like_type FROM post_likes pl WHERE pl.post_id = cp.id AND pl.user_id = #{userId} LIMIT 1) as userLikeType
+        </if>
+        <if test="userId == null">
+            null as userLikeType
+        </if>
         FROM community_posts cp
         LEFT JOIN users u ON cp.user_id = u.id
         WHERE cp.id = #{id} AND cp.deleted_at IS NULL
@@ -60,7 +73,16 @@
         cp.id, cp.user_id as userId, u.nickname as author, cp.category, cp.title, cp.content,
         cp.view_count as viewCount, cp.comment_count as commentCount, cp.tags,
         DATE_FORMAT(cp.created_at, '%Y-%m-%d %H:%i:%s') as createdAt,
-        DATE_FORMAT(cp.updated_at, '%Y-%m-%d %H:%i:%s') as updatedAt
+        DATE_FORMAT(cp.updated_at, '%Y-%m-%d %H:%i:%s') as updatedAt,
+        <!-- 좋아요 통계 서브쿼리 추가 -->
+        (SELECT COALESCE(COUNT(*), 0) FROM post_likes pl WHERE pl.post_id = cp.id AND pl.like_type = 'LIKE') as likeCount,
+        (SELECT COALESCE(COUNT(*), 0) FROM post_likes pl WHERE pl.post_id = cp.id AND pl.like_type = 'DISLIKE') as dislikeCount,
+        <if test="userId != null">
+            (SELECT pl.like_type FROM post_likes pl WHERE pl.post_id = cp.id AND pl.user_id = #{userId} LIMIT 1) as userLikeType
+        </if>
+        <if test="userId == null">
+            null as userLikeType
+        </if>
         FROM community_posts cp
         LEFT JOIN users u ON cp.user_id = u.id
         WHERE cp.deleted_at IS NULL
