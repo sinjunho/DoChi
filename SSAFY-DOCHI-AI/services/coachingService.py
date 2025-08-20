@@ -40,8 +40,8 @@ class CoachingService:
             if silence_trigger["trigger"]:
                 return silence_trigger
         
-        # 1. 즉시 개입 필요 (부정 감정 범위 확대)
-        immediate_trigger_emotions = ['angry', 'frustrated', 'sad']  # 범위 확대
+        # 1. 즉시 개입 필요 (강한 부정 감정)
+        immediate_trigger_emotions = ['angry', 'frustrated']  # 실제 갈등 감정
         if latest_emotion in immediate_trigger_emotions:
             return {
                 "trigger": True, 
@@ -50,11 +50,11 @@ class CoachingService:
                 "reason": f"{latest_emotion} 감정 감지"
             }
         
-        # 2. 연속된 부정 감정 패턴 - 적당한 감도 조정
-        negative_emotions = ['frustrated', 'sad', 'angry']  # concerned 제거
+        # 2. 연속된 부정 감정 패턴 - 적정 수준으로 조정
+        negative_emotions = ['frustrated', 'angry']  # sad, concerned 제거
         recent_negative = [e for e in recent_emotions[-3:] if e in negative_emotions]
         
-        if len(recent_negative) >= 2:  # 부정 감정 2번 이상 연속으로
+        if len(recent_negative) >= 2:  # 2번 이상 연속으로
             return {
                 "trigger": True,
                 "type": "pattern",
@@ -107,8 +107,8 @@ class CoachingService:
                 "reason": f"{silence_duration:.0f}초 침묵 후 {latest_emotion} 감정으로 재개"
             }
         
-        # 트리거 5: 장시간 침묵 (30초 이상 대화 중단)
-        if silence_duration >= 30:
+        # 트리거 5: 장시간 침묵 (40초 이상 대화 중단)
+        if silence_duration >= 40:
             return {
                 "trigger": True,
                 "type": "long-silence", 
@@ -116,8 +116,8 @@ class CoachingService:
                 "reason": f"{silence_duration:.0f}초간 대화 중단"
             }
         
-        # 트리거 6: 중간 침묵 후 재개 (20초 이상 침묵 후 재개)
-        if silence_duration >= 20:
+        # 트리거 6: 중간 침묵 후 재개 (25초 이상 침묵 후 재개)
+        if silence_duration >= 25:
             return {
                 "trigger": True,
                 "type": "silence-resume",
