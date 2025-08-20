@@ -30,7 +30,7 @@ const useComfortStore = create(
         try {
           await get().createNewSessionWithTitle('새로운 대화');
         } catch (error) {
-          console.error('Failed to create new session:', error);
+          // console.error('Failed to create new session:', error);
           set({ error: '새 대화를 생성하는데 실패했습니다.' });
         }
       },
@@ -68,7 +68,7 @@ const useComfortStore = create(
             return { sessionId: newSession.sessionId, chatRoomId: newSession.id };
           }
         } catch (error) {
-          console.error('Failed to create new session with first message:', error);
+          // console.error('Failed to create new session with first message:', error);
           set({ error: '새 대화를 생성하는데 실패했습니다.' });
         }
       },
@@ -100,10 +100,10 @@ const useComfortStore = create(
             });
           }
           
-          console.log('새 세션 생성 완료:', { sessionId: newSession?.sessionId, chatRoomId, title });
+          // console.log('새 세션 생성 완료:', { sessionId: newSession?.sessionId, chatRoomId, title });
           return { sessionId: newSession?.sessionId, chatRoomId };
         } catch (error) {
-          console.error('Failed to create new session with title:', error);
+          // console.error('Failed to create new session with title:', error);
           set({ error: '새 대화를 생성하는데 실패했습니다.' });
           throw error;
         }
@@ -158,7 +158,7 @@ const useComfortStore = create(
             await get().loadCacheDataFromBackend(chatRoomId, session.sessionId);
           }
         } catch (error) {
-          console.error('Failed to load session:', error);
+          // console.error('Failed to load session:', error);
           set({ error: '대화를 불러오는데 실패했습니다.' });
         }
       },
@@ -188,7 +188,7 @@ const useComfortStore = create(
           set(newState);
           return true;
         } catch (error) {
-          console.error('Failed to delete session:', error);
+          // console.error('Failed to delete session:', error);
           set({ error: '대화를 삭제하는데 실패했습니다.' });
           return false;
         }
@@ -198,7 +198,7 @@ const useComfortStore = create(
         try {
           const { currentSessionId, currentChatRoomId, selectedMode, messages, sessions } = get();
           
-          console.log('ComfortStore sendMessage 호출:', { message, selectedMode, currentSessionId, currentChatRoomId });
+          // console.log('ComfortStore sendMessage 호출:', { message, selectedMode, currentSessionId, currentChatRoomId });
           
           if (!currentSessionId || !currentChatRoomId) {
             throw new Error('세션이 설정되지 않았습니다.');
@@ -224,10 +224,10 @@ const useComfortStore = create(
             isLoading: true
           });
           
-          console.log('API 호출 전:', { currentSessionId, message, selectedMode });
+          // console.log('API 호출 전:', { currentSessionId, message, selectedMode });
           // AI 응답 요청
           const response = await comfortService.sendMessage(originalSessionId, message, selectedMode);
-          console.log('API 응답:', response.data);
+          // console.log('API 응답:', response.data);
           
           const botMessage = {
             id: Date.now() + 1,
@@ -286,7 +286,7 @@ const useComfortStore = create(
           }
           
         } catch (error) {
-          console.error('Failed to send message:', error);
+          // console.error('Failed to send message:', error);
           
           // 504 게이트웨이 타임아웃 에러 처리
           if (error.response?.status === 504) {
@@ -343,7 +343,7 @@ const useComfortStore = create(
           set({ sessions: updatedSessions });
           
         } catch (error) {
-          console.error('Failed to update session title:', error);
+          // console.error('Failed to update session title:', error);
           set({ error: '제목 변경에 실패했습니다.' });
           throw error; // 에러를 다시 던져서 UI에서 처리할 수 있도록
         }
@@ -360,16 +360,16 @@ const useComfortStore = create(
             const hasUserMessages = messages.some(msg => msg.sender === 'user');
 
             if (hasUserMessages) {
-              console.log(`대화 저장 요청: sessionId=${sessionId}, chatRoomId=${chatRoomId}`);
+              // console.log(`대화 저장 요청: sessionId=${sessionId}, chatRoomId=${chatRoomId}`);
               await comfortService.saveSession(sessionId, chatRoomId);
               return true;
             } else {
-              console.log('사용자 메시지가 없어 저장하지 않습니다.');
+              // console.log('사용자 메시지가 없어 저장하지 않습니다.');
               return false;
             }
           }
         } catch (error) {
-          console.error('Failed to save to database:', error);
+          // console.error('Failed to save to database:', error);
           throw error;
         }
       },
@@ -387,20 +387,20 @@ const useComfortStore = create(
             const hasUserMessages = messages.some(msg => msg.sender === 'user');
 
             if (hasUserMessages) {
-              console.log(`세션 종료 요청 (사용자 메시지 존재): sessionId=${currentSessionId}, chatRoomId=${currentChatRoomId}`);
+              // console.log(`세션 종료 요청 (사용자 메시지 존재): sessionId=${currentSessionId}, chatRoomId=${currentChatRoomId}`);
               await comfortService.exitSession(currentSessionId, currentChatRoomId);
             } else {
-              console.log('사용자 메시지가 없어 세션 종료 요청을 보내지 않습니다.');
+              // console.log('사용자 메시지가 없어 세션 종료 요청을 보내지 않습니다.');
             }
 
           } else {
-            console.log('유효하지 않은 세션 정보로, 종료 요청을 보내지 않습니다.', { 
-              sessionId: currentSessionId, 
-              chatRoomId: currentChatRoomId 
-            });
+            // console.log('유효하지 않은 세션 정보로, 종료 요청을 보내지 않습니다.', { 
+            //   sessionId: currentSessionId, 
+            //   chatRoomId: currentChatRoomId 
+            // });
           }
         } catch (error) {
-          console.error('세션 종료 중 에러가 발생했으나 무시합니다:', error);
+          // console.error('세션 종료 중 에러가 발생했으나 무시합니다:', error);
         } 
       },
       
@@ -433,7 +433,7 @@ const useComfortStore = create(
             set({ sessions: chatRooms, error: null });
           }
         } catch (error) {
-          console.error('Failed to load chat rooms:', error);
+          // console.error('Failed to load chat rooms:', error);
           // 에러 발생 시 빈 배열로 설정 (새 세션 생성 가능하도록)
           set({ sessions: [], error: null });
           throw error; // 에러를 다시 던져서 useEffect에서 처리할 수 있도록

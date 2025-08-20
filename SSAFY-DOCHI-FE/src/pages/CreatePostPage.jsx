@@ -255,11 +255,11 @@ const CreatePostPage = () => {
         });
         window.conflictContext = extractConflictContext(prefilledData.content);
       } else if (conflictData && shouldGenerateAI) {
-        // 갈등 데이터로 AI 생성 요청
+        // 갈등 데이터로 참견도치가 내용 생성
         const category = targetCategory || 'CONFLICT_SHARING';
         setFormData({
           title: '로딩 중...',
-          content: 'AI가 내용을 생성하고 있습니다...',
+          content: '참견도치가 내용을 생성하고 있습니다...',
           category: category
         });
         
@@ -270,7 +270,7 @@ const CreatePostPage = () => {
           conflictType: conflictData.conflictTypeText || ''
         };
         
-        // AI 생성 실행
+        // 참견도치가 내용 생성
         generateCategoryContent(category);
       }
     } else if (!prefilledData && !conflictData && !hasPrefilledData) {
@@ -320,7 +320,7 @@ const CreatePostPage = () => {
   // 갈등 공유 게시글인지 확인
   const isConflictSharingPost = formData.category === 'CONFLICT_SHARING';
 
-  // 카테고리별 AI 제목/내용 생성
+  // 카테고리별 참견도치가 제목/내용 생성
   const generateCategoryContent = async (category) => {
     setIsGenerating(true);
     
@@ -483,7 +483,7 @@ const CreatePostPage = () => {
         window.history.replaceState({}, '', window.location.pathname);
       }
       
-      // 카테고리가 변경되면 빈 폼으로 시작하고 갈등 데이터가 있을 때만 AI 생성
+      // 카테고리가 변경되면 빈 폼으로 시작하고 갈등 데이터가 있을 때만 참견도치가 생성
       setFormData(prev => ({
         ...prev,
         [name]: value,
@@ -491,7 +491,7 @@ const CreatePostPage = () => {
         content: ''
       }));
       
-      // AI 콘텐츠 생성 (갈등 데이터가 있을 때만)
+      // 참견도치가 콘텐츠 생성 (갈등 데이터가 있을 때만)
       await generateCategoryContent(value);
     } else {
       setFormData(prev => ({
@@ -632,7 +632,7 @@ const CreatePostPage = () => {
                 카테고리 <span className="text-red-500">*</span>
               </label>
               <p className="text-xs text-gray-500 mb-3">
-                ✨ 카테고리를 선택하면 AI가 해당 유형에 맞는 제목과 내용 템플릿을 자동으로 생성해드려요
+                ✨ 카테고리를 선택하면 참견도치가 해당 유형에 맞는 제목과 내용 템플릿을 작성해드려요
               </p>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {categories.map(category => (
@@ -666,7 +666,7 @@ const CreatePostPage = () => {
                 제목 <span className="text-red-500">*</span>
                 {isGenerating && (
                   <span className="ml-2 text-xs text-blue-600">
-                    🤖 AI가 제목을 생성하고 있습니다...
+                    🦔 참견도치가 제목을 작성하고 있습니다...
                   </span>
                 )}
               </label>
@@ -676,7 +676,7 @@ const CreatePostPage = () => {
                   name="title"
                   value={formData.title}
                   onChange={handleInputChange}
-                  placeholder={isGenerating ? "AI가 제목을 생성하고 있습니다..." : "게시글 제목을 입력하세요"}
+                  placeholder={isGenerating ? "참견도치가 제목을 작성하고 있습니다..." : "게시글 제목을 입력하세요"}
                   className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-orange-300 focus:bg-orange-50 text-gray-800 placeholder-gray-400 transition-all duration-250 ease-in-out"
                   disabled={isLoading || isGenerating}
                   required
@@ -698,7 +698,7 @@ const CreatePostPage = () => {
                 내용 <span className="text-red-500">*</span>
                 {isGenerating && (
                   <span className="ml-2 text-xs text-blue-600">
-                    🤖 AI가 내용을 생성하고 있습니다...
+                    🦔 참견도치가 내용을 작성하고 있습니다...
                   </span>
                 )}
               </label>
@@ -708,7 +708,7 @@ const CreatePostPage = () => {
                   value={formData.content}
                   onChange={handleInputChange}
                   placeholder={isGenerating 
-                    ? "AI가 카테고리에 맞는 내용을 생성하고 있습니다..." 
+                    ? "참견도치가 카테고리에 맞는 내용을 작성하고 있습니다..." 
                     : getCategoryPlaceholder(formData.category)
                   }
                   rows={12}

@@ -56,7 +56,7 @@ const ComfortChatPage = () => {
   };
   useEffect(() => {
     loadChatRooms().catch(() => {
-      console.log('채팅방 목록 로드 실패, 새 세션 생성으로 진행');
+      // console.log('채팅방 목록 로드 실패, 새 세션 생성으로 진행');
     });
     
     // 첫 방문자 감지 및 튜토리얼 자동 표시
@@ -75,7 +75,7 @@ const ComfortChatPage = () => {
           // 사용 후 세션 스토리지에서 제거
           sessionStorage.removeItem('initialConflictMessage');
         } catch (error) {
-          console.error('갈등 내용 자동 전송 실패:', error);
+          // console.error('갈등 내용 자동 전송 실패:', error);
         }
       }, 500); // 0.5초 딜레이
     }
@@ -89,11 +89,11 @@ const ComfortChatPage = () => {
         const parsedData = JSON.parse(conflictData);
         
         if (parsedData.autoSend && parsedData.message) {
-          console.log('📨 마이페이지에서 상세 갈등 데이터 수신:', {
-            conflictId: parsedData.conflictId,
-            hasDetail: !!parsedData.conflictDetail,
-            messageLength: parsedData.message?.length
-          });
+          // console.log('📨 마이페이지에서 상세 갈등 데이터 수신:', {
+          //   conflictId: parsedData.conflictId,
+          //   hasDetail: !!parsedData.conflictDetail,
+          //   messageLength: parsedData.message?.length
+          // });
           
           // 항상 새로운 세션 생성하여 갈등 상담 시작
           await createNewSessionWithFirstMessage(parsedData.message);
@@ -104,13 +104,13 @@ const ComfortChatPage = () => {
           // 상담 시작 알림 표시
           if (parsedData.conflictDetail?.title) {
             setTimeout(() => {
-              console.log(`✨ "${parsedData.conflictDetail.title}" 갈등 상담을 시작합니다.`);
+              // console.log(`✨ "${parsedData.conflictDetail.title}" 갈등 상담을 시작합니다.`);
             }, 1000);
           }
         }
       }
     } catch (error) {
-      console.error('갈등 데이터 처리 중 오류:', error);
+      // console.error('갈등 데이터 처리 중 오류:', error);
     }
   };
 
@@ -168,10 +168,10 @@ const ComfortChatPage = () => {
     setInputValue(''); // 즉시 입력값 초기화
 
     try {
-      console.log('메시지 전송:', { messageToSend, selectedMode });
+      // console.log('메시지 전송:', { messageToSend, selectedMode });
       await sendMessage(messageToSend);
     } catch (error) {
-      console.error('Failed to send message:', error);
+      // console.error('Failed to send message:', error);
       setInputValue(messageToSend); // 에러 발생 시 입력값 복원
     }
   };
@@ -193,7 +193,7 @@ const ComfortChatPage = () => {
       // 새 대화 생성 시 입력값 초기화 (시작 화면으로 전환되도록)
       setInputValue('');
     } catch (error) {
-      console.error('Failed to create session with title:', error);
+      // console.error('Failed to create session with title:', error);
     }
   };
 
@@ -224,7 +224,7 @@ const ComfortChatPage = () => {
       setEditingTitleId(null);
       setEditTitleValue('');
     } catch (error) {
-      console.error('Failed to update title:', error);
+      // console.error('Failed to update title:', error);
     }
   };
 
@@ -264,7 +264,7 @@ const ComfortChatPage = () => {
       // 세션 생성과 동시에 첫 메시지 전송 (중복 호출 제거)
       await createNewSessionWithFirstMessage(messageToSend);
     } catch (error) {
-      console.error('새 채팅 시작 실패:', error);
+      // console.error('새 채팅 시작 실패:', error);
     }
   };
 
@@ -273,7 +273,7 @@ const ComfortChatPage = () => {
       await exitCurrentSession();
       navigate('/');
     } catch (error) {
-      console.error('Failed to save and exit:', error);
+      // console.error('Failed to save and exit:', error);
     }
   };
 
@@ -316,7 +316,7 @@ const ComfortChatPage = () => {
         const timelineData = parseTimelineResponse(timelineText);
         useComfortStore.getState().setTimelineCache(currentChatRoomId, timelineData);
       } catch (error) {
-        console.error('❌ 타임라인 생성 API 오류:', error);
+        // console.error('❌ 타임라인 생성 API 오류:', error);
         const errorMessage = error.response?.data?.message || '타임라인 생성에 실패했습니다.';
         useComfortStore.getState().setTimelineCache(currentChatRoomId, [
           { time: '오류', content: errorMessage, color: 'red' }
@@ -326,7 +326,7 @@ const ComfortChatPage = () => {
         setLoading(false);
       }
     } catch (error) {
-      console.error('❌ 타임라인 생성 전체 오류:', error);
+      // console.error('❌ 타임라인 생성 전체 오류:', error);
       setError('타임라인 생성 중 오류가 발생했습니다.');
       setLoading(false);
     }
@@ -350,7 +350,7 @@ const ComfortChatPage = () => {
         return;
       }
       
-      console.log('이미지 다운로드 시작:', imagePanel.url);
+      // console.log('이미지 다운로드 시작:', imagePanel.url);
       
       // 이미지 다운로드 시도
       try {
@@ -366,7 +366,7 @@ const ComfortChatPage = () => {
         }
         
         const blob = await response.blob();
-        console.log('Blob 생성 완료:', blob.type, blob.size);
+        // console.log('Blob 생성 완료:', blob.type, blob.size);
         
         // 다운로드 링크 생성
         const url = window.URL.createObjectURL(blob);
@@ -386,11 +386,11 @@ const ComfortChatPage = () => {
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
         
-        console.log('다운로드 완료');
+        // console.log('다운로드 완료');
         alert('네컷만화 이미지가 다운로드되었습니다!');
         
       } catch (fetchError) {
-        console.error('Fetch 실패, 대체 방법 시도:', fetchError);
+        // console.error('Fetch 실패, 대체 방법 시도:', fetchError);
         
         // 대체 방법: 새 창에서 이미지 열기
         const link = document.createElement('a');
@@ -407,7 +407,7 @@ const ComfortChatPage = () => {
       }
       
     } catch (error) {
-      console.error('이미지 다운로드 전체 실패:', error);
+      // console.error('이미지 다운로드 전체 실패:', error);
       alert('이미지 다운로드에 실패했습니다. 네트워크 연결을 확인해주세요.');
     }
   };
@@ -1262,7 +1262,8 @@ const ComfortChatPage = () => {
               style={{
                 backgroundColor: isLoading ? 'transparent' : 'transparent',
                 borderColor: isLoading ? '#d1d5db' : '#8B4513',
-                color: isLoading ? '#d1d5db' : '#8B4513'
+                color: isLoading ? '#d1d5db' : '#8B4513',
+                minHeight: '32px'
               }}
               onMouseEnter={(e) => {
                 if (!isLoading) {
@@ -1280,7 +1281,10 @@ const ComfortChatPage = () => {
               }}
             >
               {isLoading ? (
-                <LoadingSpinner size="small" text="생성중..." />
+                <div className="flex items-center gap-2" style={{ height: '16px' }}>
+                  <LoadingSpinner size="extraSmall" />
+                  <span>생성중...</span>
+                </div>
               ) : (
                 <>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1301,7 +1305,8 @@ const ComfortChatPage = () => {
               style={{
                 backgroundColor: isLoading ? 'transparent' : 'transparent',
                 borderColor: isLoading ? '#d1d5db' : '#bf7d2c',
-                color: isLoading ? '#d1d5db' : '#bf7d2c'
+                color: isLoading ? '#d1d5db' : '#bf7d2c',
+                minHeight: '32px'
               }}
               onMouseEnter={(e) => {
                 if (!isLoading) {
@@ -1323,7 +1328,10 @@ const ComfortChatPage = () => {
               }}
             >
               {isLoading ? (
-                <LoadingSpinner size="small" text="분석중..." />
+                <div className="flex items-center gap-2" style={{ height: '16px' }}>
+                  <LoadingSpinner size="extraSmall" />
+                  <span>분석중...</span>
+                </div>
               ) : (
                 <>
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" style={{ stroke: '#bf7d2c' }}>
