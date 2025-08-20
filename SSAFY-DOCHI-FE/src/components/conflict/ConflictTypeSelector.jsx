@@ -36,8 +36,8 @@ const ConflictTypeSelector = ({ value, onChange }) => {
                 alt={type.label} 
                 className={`object-contain max-w-full max-h-full ${
                   type.value === 'ONLINE' || type.value === 'COUPLE'  || type.value === 'ETC'
-                    ? 'w-20 h-20' 
-                    : 'w-24 h-24'
+                    ? 'w-24 h-24' 
+                    : 'w-28 h-28'
                 }`}
               />
             )}
