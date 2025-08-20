@@ -139,10 +139,10 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
     // 초기 동기화 (기존 대화 불러오기)
     syncWithRedis();
     
-    // 정기 동기화 (30초마다)
+    // 정기 동기화 (8초마다 - 더 빠른 업데이트)
     syncIntervalRef.current = setInterval(async () => {
       await syncWithRedis();
-    }, 30000);
+    }, 8000);
     
     return () => {
       console.log('[SSE STT] 정리 시작');
