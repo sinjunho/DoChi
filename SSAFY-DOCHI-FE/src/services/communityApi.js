@@ -313,7 +313,6 @@ export const communityApi = {
       const data = await response.json();
       console.log('✅ 게시글 작성 성공 응답:', data);
       
-      showSuccess('게시글이 작성되었습니다.');
       return data;
     } catch (error) {
       console.error('❌ 게시글 작성 에러:', error);

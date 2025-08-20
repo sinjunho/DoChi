@@ -605,11 +605,14 @@ const CreatePostPage = () => {
       }
       
       // 게시글 작성
-      await communityApi.createPost(formData);
-      alert('게시글이 성공적으로 작성되었습니다!');
-      navigate('/community');
+      const result = await communityApi.createPost(formData);
+      const newPostId = result.data?.id || result.id;
+      if (newPostId) {
+        navigate(`/community/${newPostId}`);
+      } else {
+        navigate('/community');
+      }
     } catch (error) {
-      alert('게시글 작성에 실패했습니다: ' + error.message);
       console.error('게시글 작성 실패:', error);
     } finally {
       setIsLoading(false);
