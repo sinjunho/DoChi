@@ -613,8 +613,8 @@ const CreatePostPage = () => {
       console.log('추출된 게시글 ID:', newPostId);
       
       if (newPostId) {
-        console.log('게시글 상세 페이지로 이동:', `/community/${newPostId}`);
-        navigate(`/community/${newPostId}`);
+        console.log('게시글 상세 페이지로 이동:', `/community/post/${newPostId}`);
+        navigate(`/community/post/${newPostId}`);
       } else {
         console.log('게시글 ID를 찾을 수 없어 목록으로 이동');
         navigate('/community');
