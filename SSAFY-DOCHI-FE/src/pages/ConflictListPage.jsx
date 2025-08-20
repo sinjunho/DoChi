@@ -39,7 +39,6 @@ const ConflictListPage = () => {
         throw new Error('갈등 목록을 불러오는데 실패했습니다.');
       }
     } catch (error) {
-      console.error('갈등 목록 조회 오류:', error);
       setError(error.message);
     } finally {
       setIsLoading(false);

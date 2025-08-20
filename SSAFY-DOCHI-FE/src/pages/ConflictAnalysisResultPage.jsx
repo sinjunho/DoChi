@@ -58,7 +58,6 @@ const ConflictAnalysisResultPage = () => {
       
       navigate('/comfort');
     } catch (error) {
-      console.error('토닥토닥 서비스 이동 중 오류:', error);
       // 오류가 발생해도 토닥토닥 서비스로 이동
       navigate('/comfort');
     }
@@ -127,7 +126,6 @@ const ConflictAnalysisResultPage = () => {
         
         // 캐시된 결과가 있는 경우
         if (cachedJson.data && Object.keys(cachedJson.data).length > 0) {
-          console.log('Redis에서 캐시된 분석 결과 발견:', cachedJson.data);
           
           // sessionStorage에 저장된 기본 AI 요약/해결방안 사용 (추가 API 호출 불필요)
           const basicAi = { 
@@ -138,7 +136,6 @@ const ConflictAnalysisResultPage = () => {
           // 캐시된 데이터로 화면 구성
           const adv = cachedJson.data;
           
-          console.log('✅ Redis 캐시 데이터 사용 - 빠른 로딩 완료');
           
           const conflictDataWithAI = {
             ...basicData,
@@ -177,7 +174,6 @@ const ConflictAnalysisResultPage = () => {
           const advController = new AbortController();
           const advTimeoutId = setTimeout(() => advController.abort(), 25000);
           
-          console.log(`고급 AI 분석 시도 ${advRetryCount + 1}/${maxAdvRetries + 1}...`);
           
           const advRes = await fetch(
             `${API_BASE_URL}/conflict/analyze/advanced/${tempId}`,
@@ -196,24 +192,20 @@ const ConflictAnalysisResultPage = () => {
           if (advRes.ok) {
             try {
               const advJson = await advRes.json();
-              console.log('고급 분석 응답 전체:', JSON.stringify(advJson, null, 2));
               adv = advJson.data;
               break;
             } catch (jsonError) {
-              console.log(`⚠️ JSON 파싱 실패 (시도 ${advRetryCount + 1}):`, jsonError);
               advRetryCount++;
               if (advRetryCount <= maxAdvRetries) {
                 await new Promise(resolve => setTimeout(resolve, 2000));
               }
             }
           } else if (advRes.status === 504) {
-            console.log(`⏰ 고급 분석 504 타임아웃 (시도 ${advRetryCount + 1})`);
             advRetryCount++;
             if (advRetryCount <= maxAdvRetries) {
               await new Promise(resolve => setTimeout(resolve, 2000));
             }
           } else {
-            console.log(`⚠️ 고급 분석 HTTP 오류 ${advRes.status} (시도 ${advRetryCount + 1})`);
             advRetryCount++;
             if (advRetryCount <= maxAdvRetries) {
               await new Promise(resolve => setTimeout(resolve, 2000));
@@ -221,13 +213,11 @@ const ConflictAnalysisResultPage = () => {
           }
         } catch (error) {
           if (error.name === 'AbortError') {
-            console.log(`⏰ 고급 분석 타임아웃 (시도 ${advRetryCount + 1})`);
             advRetryCount++;
             if (advRetryCount <= maxAdvRetries) {
               await new Promise(resolve => setTimeout(resolve, 2000));
             }
           } else {
-            console.log(`⚠️ 고급 분석 네트워크 오류 (시도 ${advRetryCount + 1}):`, error);
             advRetryCount++;
             if (advRetryCount <= maxAdvRetries) {
               await new Promise(resolve => setTimeout(resolve, 2000));
@@ -263,19 +253,9 @@ const ConflictAnalysisResultPage = () => {
       const recommendedActionsRaw   = adv.recommended_actions      ?? adv.recommendedActions      ?? [];
       
       // 디버그 로그 추가
-      console.log('AI 분석 데이터 확인:');
-      console.log('- conflictAnalysis:', conflictAnalysis);
-      console.log('- myPosition:', myPosition);
-      console.log('- partnerPosition:', partnerPosition);
-      
-      console.log('비어있는 값 확인:');
-      console.log('- conflictAnalysis 비어있음?', isEmptyOrError(conflictAnalysis));
-      console.log('- myPosition 비어있음?', isEmptyOrError(myPosition));
-      console.log('- partnerPosition 비어있음?', isEmptyOrError(partnerPosition));
       
       // 핵심 분석(conflict)만 체크하고, position은 선택적으로 처리
       if (isEmptyOrError(conflictAnalysis)) {
-        console.log('백엔드에서 핵심 분석 데이터 수신 실패 - 폴백 분석 사용');
         throw new Error('백엔드 AI 핵심 분석 결과가 비어있음');
       }
 
@@ -313,7 +293,6 @@ const ConflictAnalysisResultPage = () => {
       // RoadmapPage에서 사용할 수 있도록 sessionStorage에 분석 데이터 저장
       sessionStorage.setItem('conflictAnalysisData', JSON.stringify(conflictDataWithAI));
     } catch (err) {
-      console.error('❌ AI 분석 실패:', err);
       alert('AI 분석에 실패했습니다. 잠시 후 다시 시도해주세요.');
       navigate('/conflicts/create');
     } finally {
@@ -357,7 +336,6 @@ const ConflictAnalysisResultPage = () => {
       // 중복 저장 방지를 위한 체크
       const alreadySaved = sessionStorage.getItem(`conflictSaved_${tempId}`);
       if (alreadySaved) {
-        console.log('이미 저장된 갈등 카드입니다. 중복 저장을 방지합니다.');
         return JSON.parse(alreadySaved);
       }
 
@@ -416,7 +394,6 @@ const ConflictAnalysisResultPage = () => {
       }
       return result;
     } catch (error) {
-      console.error('갈등 저장 오류:', error);
       throw error;
     }
   };
@@ -437,7 +414,6 @@ const ConflictAnalysisResultPage = () => {
       
       // 2. 저장된 conflictId로 화상채팅 방 생성 (ConflictDetailPage와 동일)
       const response = await videoCallApi.createRoom(conflictId);
-      console.log('화상채팅 방 생성 응답:', response);
       
       // API 응답 구조에 맞게 데이터 추출
       const roomData = response.data || response;
@@ -463,7 +439,6 @@ const ConflictAnalysisResultPage = () => {
             document.body.removeChild(textArea);
           }
         } catch (clipboardError) {
-          console.log('클립보드 복사 실패:', clipboardError);
         }
         
         alert(`화상채팅 방이 생성되었습니다!\n\n방 코드: ${roomData.roomCode}\n링크: ${videoCallLink}\n\n링크가 클립보드에 복사되었습니다.\n상대방에게 공유하여 함께 참여하세요!`);
@@ -471,11 +446,9 @@ const ConflictAnalysisResultPage = () => {
         // 화상채팅 페이지로 이동
         navigate(`/video-call/${roomData.roomCode}`);
       } else {
-        console.error('roomCode가 없습니다:', roomData);
         throw new Error('방 생성에 실패했습니다.');
       }
     } catch (error) {
-      console.error('화상채팅 방 생성 오류:', error);
       alert('화상채팅 방 생성에 실패했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);
@@ -490,12 +463,6 @@ const ConflictAnalysisResultPage = () => {
     const conflictTypeText = getConflictTypeText(conflictData.conflictType);
     const conflictDescription = `상황: ${conflictData.description}, 강도: ${conflictData.intensity}/10, 목표: ${conflictData.desiredOutcome || '해결 방안 찾기'}`;
     
-    console.log('🚀 갈등 분석 결과에서 커뮤니티로 이동, AI 분석 데이터:', {
-      conflictData: conflictData,
-      conflictTypeText: conflictTypeText,
-      conflictDescription: conflictDescription,
-      tempId: tempId
-    });
 
     // sessionStorage에 tempId 저장 (CreatePostPage에서 사용)
     if (tempId) {

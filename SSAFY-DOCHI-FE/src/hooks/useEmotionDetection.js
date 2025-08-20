@@ -15,12 +15,8 @@ export const useEmotionDetection = (roomName, participantName) => {
   // Face-API 모델 로드
   const loadFaceApiModels = async () => {
     try {
-      console.log('Face-API 모델 로딩 시작...');
-
       // CDN에서 모델 로드
       const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
-      
-      console.log('모델 다운로드 시작:', MODEL_URL);
       
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
@@ -29,11 +25,8 @@ export const useEmotionDetection = (roomName, participantName) => {
         faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
       ]);
 
-      console.log('Face-API 모델 로딩 완료');
       return true;
     } catch (error) {
-      console.error('Face-API 모델 로딩 실패:', error);
-      console.error('에러 상세:', error.message);
       return false;
     }
   };
@@ -43,20 +36,14 @@ export const useEmotionDetection = (roomName, participantName) => {
 
   // 표정 분석 시작
   const startEmotionDetection = async (videoElement) => {
-    console.log('표정 분석 시작 요청...');
-    
     // 모델이 로드되지 않았으면 먼저 로드
     if (!isModelLoaded) {
-      console.log('Face-API 모델이 로드되지 않음, 로딩 시도...');
       const loadSuccess = await loadFaceApiModels();
       if (!loadSuccess) {
-        console.error('Face-API 모델 로딩 실패로 표정 분석 중단');
         return;
       }
       setIsModelLoaded(true);
     }
-    
-    console.log('표정 분석 시작...');
     
     emotionDetectionInterval.current = setInterval(async () => {
       try {
@@ -75,7 +62,7 @@ export const useEmotionDetection = (roomName, participantName) => {
           updateEmotionScores(participantName, expressions);
         }
       } catch (error) {
-        console.error('표정 분석 중 오류:', error);
+        // 표정 분석 중 오류 발생 시 무시하고 계속 진행
       }
     }, 1000); // 1초마다 분석
   };
@@ -143,7 +130,6 @@ export const useEmotionDetection = (roomName, participantName) => {
       const emotionHistory = emotionAccumulatorRef.current[participantName] || [];
       
       if (emotionHistory.length === 0) {
-        console.log('[표정] 전송할 데이터가 없습니다.');
         return;
       }
 
@@ -177,8 +163,6 @@ export const useEmotionDetection = (roomName, participantName) => {
         }
       };
 
-      console.log('[표정] FastAPI로 전송:', payload);
-      
       const faceApiUrl = window.location.hostname === 'localhost'
         ? '/ai/emotion/face'  // 로컬 개발 (vite proxy 사용)
         : 'https://i13c209.p.ssafy.io/ai/emotion/face';  // 배포 환경 (직접 연결)
@@ -190,13 +174,12 @@ export const useEmotionDetection = (roomName, participantName) => {
         },
         body: JSON.stringify(payload)
       });
-      console.log('[표정] FastAPI 전송 성공');
       
       // 누적 데이터 초기화
       emotionAccumulatorRef.current[participantName] = [];
       
     } catch (error) {
-      console.error('[표정] FastAPI 전송 실패:', error);
+      // FastAPI 전송 실패 시 무시하고 계속 진행
     }
   };
 
@@ -313,12 +296,11 @@ export const useEmotionDetection = (roomName, participantName) => {
       for (const participantName of participantNames) {
         const emotionHistory = emotionAccumulatorRef.current[participantName] || [];
         if (emotionHistory.length > 0) {
-          console.log(`[통화종료] ${participantName}의 남은 표정 데이터 전송 중...`);
           await sendAccumulatedEmotionsToFastAPI(participantName);
         }
       }
     } catch (error) {
-      console.error('[통화종료] 최종 표정 데이터 전송 실패:', error);
+      // 최종 표정 데이터 전송 실패 시 무시
     }
   };
 
