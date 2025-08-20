@@ -50,31 +50,27 @@ class CoachingService:
                 "reason": f"{latest_emotion} 감정 감지"
             }
         
-        # 2. 연속된 부정 감정 패턴 - 감도 높임 (더 자주 중재)
-        negative_emotions = ['frustrated', 'concerned', 'sad', 'angry']  # 범위 다시 확대
-        recent_negative = [e for e in recent_emotions[-3:] if e in negative_emotions]  # 범위 확대
+        # 2. 연속된 부정 감정 패턴 - 적당한 감도 조정
+        negative_emotions = ['frustrated', 'sad', 'angry']  # concerned 제거
+        recent_negative = [e for e in recent_emotions[-3:] if e in negative_emotions]
         
-        if len(recent_negative) >= 1:  # 부정 감정 1번만 나와도 중재 (매우 민감)
+        if len(recent_negative) >= 2:  # 부정 감정 2번 이상 연속으로
             return {
                 "trigger": True,
                 "type": "pattern",
                 "urgency": "medium",
-                "reason": f"부정 감정 감지: {recent_negative}"
+                "reason": f"연속된 부정 감정: {recent_negative}"
             }
         
-        # 3. 감정 변화 패턴 - 감도 높임 (모든 부정 변화 감지)
+        # 3. 강한 감정 악화 패턴만 감지 - 적당한 감도
         if len(recent_emotions) >= 2:
-            # 모든 부정적 변화 패턴 감지
+            # 명확한 악화 패턴만 감지
             escalation_patterns = [
-                ['neutral', 'concerned'],
                 ['neutral', 'frustrated'], 
-                ['neutral', 'sad'],
                 ['neutral', 'angry'],
                 ['concerned', 'frustrated'],
-                ['concerned', 'sad'],
                 ['concerned', 'angry'],
-                ['frustrated', 'angry'],
-                ['sad', 'angry']
+                ['frustrated', 'angry']
             ]
             
             for pattern in escalation_patterns:
@@ -82,8 +78,8 @@ class CoachingService:
                     return {
                         "trigger": True,
                         "type": "escalation",
-                        "urgency": "medium",
-                        "reason": f"감정 변화 감지: {' → '.join(pattern)}"
+                        "urgency": "high",
+                        "reason": f"감정 악화: {' → '.join(pattern)}"
                     }
         
         return {"trigger": False, "type": None, "urgency": "low"}
