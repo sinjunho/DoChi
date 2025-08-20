@@ -53,7 +53,10 @@ public class CommunityServiceImpl implements CommunityService {
      */
     @Override
     public void updatePost(Long communityId, CommunityUpdateReqDto communityUpdateReqDto, Long userId) {
-        CommunityResDto foundCommunity = communityDao.findById(communityId);
+        Map<String, Object> findParams = new HashMap<>();
+        findParams.put("id", communityId);
+        findParams.put("userId", userId);
+        CommunityResDto foundCommunity = communityDao.findById(findParams);
         // FIXME: 예외 처리를 전역 예외 핸들러에서 처리하도록 개선 필요
         if (foundCommunity == null || !Objects.equals(foundCommunity.getUserId(), userId)) {
             throw new RuntimeException("게시글을 수정할 권한이 없습니다.");
@@ -75,7 +78,10 @@ public class CommunityServiceImpl implements CommunityService {
      */
     @Override
     public void deletePost(Long communityId, Long userId) {
-        CommunityResDto foundCommunity = communityDao.findById(communityId);
+        Map<String, Object> findParams = new HashMap<>();
+        findParams.put("id", communityId);
+        findParams.put("userId", userId);
+        CommunityResDto foundCommunity = communityDao.findById(findParams);
         if (foundCommunity == null || !Objects.equals(foundCommunity.getUserId(), userId)) {
             throw new RuntimeException("게시글을 삭제할 권한이 없습니다.");
         }
@@ -85,12 +91,13 @@ public class CommunityServiceImpl implements CommunityService {
     /**
      * 메서드 설명: ID로 게시글을 조회하고 조회수를 1 증가시킵니다.
      * @param communityId 조회할 게시글 ID
+     * @param userId 현재 사용자 ID (좋아요 상태 조회용)
      * @return 조회된 게시글 정보
      */
     @Override
-    public CommunityResDto findPostById(Long communityId) {
+    public CommunityResDto findPostById(Long communityId, Long userId) {
         // 먼저 게시글 조회 (읽기 전용)
-        CommunityResDto post = findPostByIdReadOnly(communityId);
+        CommunityResDto post = findPostByIdReadOnly(communityId, userId);
 
         if (post == null) {
             throw new RuntimeException("게시글을 찾을 수 없습니다.");
@@ -111,8 +118,11 @@ public class CommunityServiceImpl implements CommunityService {
      * 게시글 조회만 수행 (읽기 전용)
      */
     @Transactional(readOnly = true)
-    private CommunityResDto findPostByIdReadOnly(Long communityId) {
-        return communityDao.findById(communityId);
+    private CommunityResDto findPostByIdReadOnly(Long communityId, Long userId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", communityId);
+        params.put("userId", userId); // 사용자별 좋아요 정보 포함
+        return communityDao.findById(params);
     }
 
     /**
@@ -139,10 +149,11 @@ public class CommunityServiceImpl implements CommunityService {
      */
     @Override
     @Transactional(readOnly = true)
-    public CommunityPageResDto<CommunityResDto> findAllPosts(int page, int size, String search, String category) {
+    public CommunityPageResDto<CommunityResDto> findAllPosts(int page, int size, String search, String category, Long userId) {
         Map<String, Object> params = new HashMap<>();
         params.put("search", search);
         params.put("category", category);
+        params.put("userId", userId);  // 좋아요 통계를 위한 사용자 ID 추가
 
         int totalCount = communityDao.getTotalCount(params);
 

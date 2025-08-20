@@ -35,9 +35,13 @@ public class CommunityController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) String category) {
+            @RequestParam(required = false) String category,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        CommunityPageResDto<CommunityResDto> communities = communityService.findAllPosts(page, size, search, category);
+        // 인증된 사용자 ID 가져오기 (비로그인 사용자는 null 허용)
+        Long userId = (userDetails != null) ? userDetails.getId() : null;
+        
+        CommunityPageResDto<CommunityResDto> communities = communityService.findAllPosts(page, size, search, category, userId);
         return ApiResponseGenerator.success(communities, HttpStatus.OK);
     }
 
@@ -73,8 +77,11 @@ public class CommunityController {
      */
     @GetMapping("/{communityId}")
     public ApiResponse<ApiResponse.SuccessCustomBody<CommunityResDto>> getCommunityDetail(
-            @PathVariable("communityId") Long communityId) {
-        CommunityResDto community = communityService.findPostById(communityId);
+            @PathVariable("communityId") Long communityId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        // 인증된 사용자 ID 가져오기 (비로그인 사용자는 null 허용)
+        Long userId = (userDetails != null) ? userDetails.getId() : null;
+        CommunityResDto community = communityService.findPostById(communityId, userId);
         return ApiResponseGenerator.success(community, HttpStatus.OK);
     }
 

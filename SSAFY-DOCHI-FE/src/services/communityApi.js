@@ -49,7 +49,7 @@ export const communityApi = {
       
       const data = await response.json();
       
-      console.log('게시글 목록 API 응답:', data);
+      // console.log('게시글 목록 API 응답:', data);
       
       if (!response.ok) {
         let serverMessage = '';
@@ -71,39 +71,66 @@ export const communityApi = {
       // 응답 데이터 구조 확인 및 변환
       const result = data.data || data;
       
-      // 각 게시글에 대해 좋아요 통계 조회
-      const postsWithLikes = await Promise.all(
-        (result.content || []).map(async (post) => {
-          try {
-            const likeStats = await likeApi.getPostLikeStats(post.id);
-            return {
-              ...post,
-              author: post.authorNickname || post.author || `사용자${post.userId}`,
-              authorNickname: post.authorNickname,
-              createdAt: formatDate(post.createdAt),
-              tags: post.tags ? post.tags.split(',') : [], // 태그 문자열을 배열로 변환
-              likeCount: likeStats.likeCount || 0,
-              dislikeCount: likeStats.dislikeCount || 0,
-              userLikeType: likeStats.userLikeType
-            };
-          } catch (error) {
-            console.warn(`게시글 ${post.id} 좋아요 통계 로드 실패:`, error);
-            return {
-              ...post,
-              author: post.authorNickname || post.author || `사용자${post.userId}`,
-              authorNickname: post.authorNickname,
-              createdAt: formatDate(post.createdAt),
-              tags: post.tags ? post.tags.split(',') : [],
-              likeCount: 0,
-              dislikeCount: 0,
-              userLikeType: null
-            };
-          }
-        })
-      );
+      // 게시글 데이터 처리 (백엔드에서 좋아요 정보 포함 시 추가 API 호출 불필요)
+      const processedPosts = (result.content || []).map((post) => {
+        const processedPost = {
+          ...post,
+          author: post.authorNickname || post.author || `사용자${post.userId}`,
+          authorNickname: post.authorNickname,
+          createdAt: formatDate(post.createdAt),
+          tags: post.tags ? post.tags.split(',') : [], // 태그 문자열을 배열로 변환
+          likeCount: post.likeCount || 0,
+          dislikeCount: post.dislikeCount || 0,
+          userLikeType: post.userLikeType || null
+        };
+        return processedPost;
+      });
 
+      // TODO: 백엔드에서 좋아요 정보를 포함하지 않는 경우에만 추가 API 호출
+      // 백엔드가 likeCount를 포함하면 아래 코드는 제거 예정
+      const needsLikeStats = processedPosts.length > 0 && 
+        processedPosts[0].likeCount === undefined || 
+        (processedPosts[0].likeCount === 0 && !('likeCount' in processedPosts[0]));
+
+      if (needsLikeStats) {
+        // 현재 상황: 백엔드에서 좋아요 정보를 보내주지 않음
+        const postsWithLikes = await Promise.allSettled(
+          processedPosts.map(async (post) => {
+            try {
+              const likeStats = await likeApi.getPostLikeStats(post.id);
+              return {
+                ...post,
+                likeCount: likeStats.likeCount || 0,
+                dislikeCount: likeStats.dislikeCount || 0,
+                userLikeType: likeStats.userLikeType
+              };
+            } catch (error) {
+              // 에러 발생 시 기본값으로 처리 (503 에러 포함)
+              return {
+                ...post,
+                likeCount: 0,
+                dislikeCount: 0,
+                userLikeType: null
+              };
+            }
+          })
+        ).then(results => 
+          results.map(result => 
+            result.status === 'fulfilled' ? result.value : result.reason
+          )
+        );
+        
+        return {
+          content: postsWithLikes,
+          totalPages: result.totalPages || 0,
+          totalElements: result.totalElements || 0,
+          pageNumber: result.pageNumber || 0
+        };
+      }
+
+      // 백엔드에서 좋아요 정보를 이미 포함한 경우
       return {
-        content: postsWithLikes,
+        content: processedPosts,
         totalPages: result.totalPages || 0,
         totalElements: result.totalElements || 0,
         pageNumber: result.pageNumber || 0
@@ -117,11 +144,11 @@ export const communityApi = {
   // 게시글 상세 조회
   async getPost(postId) {
     try {
-      console.log('API: 게시글 상세 조회 시작, postId:', postId);
+      // console.log('API: 게시글 상세 조회 시작, postId:', postId);
       
       // ✅ 백엔드 매핑과 일치하도록 수정
       const url = `${API_BASE_URL}/community/${postId}`;
-      console.log('API: 요청 URL:', url);
+      // console.log('API: 요청 URL:', url);
       
       const response = await fetch(url, {
         method: 'GET',
@@ -130,10 +157,10 @@ export const communityApi = {
         }
       });
       
-      console.log('API: 응답 상태:', response.status, response.statusText);
+      // console.log('API: 응답 상태:', response.status, response.statusText);
       
       const data = await response.json();
-      console.log('API: 응답 데이터 전체:', data);
+      // console.log('API: 응답 데이터 전체:', data);
       
       if (!response.ok) {
         throw new Error(data.message || `HTTP Error: ${response.status}`);
@@ -310,6 +337,32 @@ export const communityApi = {
       
       const data = await response.json();
       console.log('✅ 게시글 작성 성공 응답:', data);
+      
+      // 백엔드가 ID를 반환하지 않으면 목록에서 최신 게시글 조회
+      if (!data?.data?.id && !data?.id) {
+        console.log('⚠️ 게시글 ID가 응답에 없음, 목록에서 최신 게시글 조회 시도');
+        try {
+          // 방금 작성한 게시글을 찾기 위해 목록 조회
+          const listResponse = await fetch(`${API_BASE_URL}/community?page=0&size=1&sort=createdAt,desc`, {
+            method: 'GET',
+            headers: getAuthHeaders()
+          });
+          
+          if (listResponse.ok) {
+            const listData = await listResponse.json();
+            if (listData?.data?.content?.[0]) {
+              const latestPost = listData.data.content[0];
+              // 제목이 일치하면 방금 작성한 게시글로 간주
+              if (latestPost.title === requestBody.title) {
+                console.log('✅ 최신 게시글 ID 찾음:', latestPost.id);
+                return { ...data, data: { ...data.data, id: latestPost.id } };
+              }
+            }
+          }
+        } catch (e) {
+          console.error('최신 게시글 조회 실패:', e);
+        }
+      }
       
       return data;
     } catch (error) {
@@ -685,12 +738,21 @@ export const likeApi = {
         }
       });
       
-      const data = await response.json();
-      
-      console.log('게시글 좋아요 통계 API 응답:', data);
-      
+      // 503 에러나 서버 오류 시 기본값 반환
       if (!response.ok) {
-        // 좋아요 통계가 없는 경우는 에러가 아님
+        if (response.status === 503 || response.status >= 500) {
+          return {
+            likeCount: 0,
+            dislikeCount: 0,
+            userLikeType: null
+          };
+        }
+      }
+      
+      // Content-Type 체크
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        // JSON이 아닌 응답 (HTML 등)인 경우 기본값 반환
         return {
           likeCount: 0,
           dislikeCount: 0,
@@ -698,10 +760,16 @@ export const likeApi = {
         };
       }
       
+      const data = await response.json();
+      
+      // 성공적인 응답만 로그 출력 (에러 로그 줄이기)
+      if (response.ok) {
+        // console.log('게시글 좋아요 통계 API 응답:', data);
+      }
+      
       return data.data || data;
     } catch (error) {
-      console.error('게시글 좋아요 통계 에러:', error);
-      // 에러 발생 시 기본값 반환
+      // 네트워크 오류나 JSON 파싱 오류 시 조용히 기본값 반환
       return {
         likeCount: 0,
         dislikeCount: 0,
@@ -725,11 +793,20 @@ export const likeApi = {
         }
       });
       
-      const data = await response.json();
-      
-      console.log('댓글 좋아요 통계 API 응답:', data);
-      
+      // 503 에러나 서버 오류 시 기본값 반환
       if (!response.ok) {
+        if (response.status === 503 || response.status >= 500) {
+          return {
+            likeCount: 0,
+            dislikeCount: 0,
+            userLikeType: null
+          };
+        }
+      }
+      
+      // Content-Type 체크
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
         return {
           likeCount: 0,
           dislikeCount: 0,
@@ -737,9 +814,16 @@ export const likeApi = {
         };
       }
       
+      const data = await response.json();
+      
+      // 성공적인 응답만 로그 출력
+      if (response.ok) {
+        // console.log('댓글 좋아요 통계 API 응답:', data);
+      }
+      
       return data.data || data;
     } catch (error) {
-      console.error('댓글 좋아요 통계 에러:', error);
+      // 네트워크 오류나 JSON 파싱 오류 시 조용히 기본값 반환
       return {
         likeCount: 0,
         dislikeCount: 0,
