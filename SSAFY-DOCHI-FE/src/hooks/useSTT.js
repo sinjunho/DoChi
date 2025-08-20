@@ -349,7 +349,7 @@ export const useSTT = (roomName, participantName, livekitRoom = null) => {
         // 코칭 메시지를 채팅창에 표시
         setConversations(prev => [...prev, {
           id: Date.now() + 10,
-          speaker: 'AI 코치',
+          speaker: '참견도치',
           text: coachingResult.coachingMessage,
           timestamp: new Date().toLocaleTimeString('ko-KR', {
             hour: '2-digit',

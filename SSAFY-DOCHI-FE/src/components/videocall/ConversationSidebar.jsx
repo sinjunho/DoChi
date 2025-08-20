@@ -37,7 +37,7 @@ const ConversationSidebar = ({
               <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
               </svg>
-              <span className="bg-[#BF7D2C] text-white px-2 py-1 rounded-full text-xs mr-2">AI 코칭</span>
+              <span className="bg-[#BF7D2C] text-white px-2 py-1 rounded-full text-xs mr-2">참견도치</span>
               <span className="text-[#4D280E] font-semibold text-sm">{message.speaker}</span>
               <span className="ml-auto text-[#4A4A4A] text-xs">{message.timestamp}</span>
             </div>
@@ -146,7 +146,7 @@ const ConversationSidebar = ({
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
               }`}
             >
-              AI 코칭 ({coachingMessages?.length || 0})
+              참견도치 ({coachingMessages?.length || 0})
             </button>
             <button
               onClick={toggleAIMediation}
@@ -172,7 +172,7 @@ const ConversationSidebar = ({
                       <path fillRule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clipRule="evenodd" />
                     </svg>
                     <p className="text-sm">
-                      {activeTab === 'all' ? '대화를 시작해보세요!' : '아직 AI 코칭이 없습니다.'}
+                      {activeTab === 'all' ? '대화를 시작해보세요!' : '아직 참견도치이 없습니다.'}
                     </p>
                     {activeTab === 'coaching' && !aiMediationEnabled && (
                       <p className="text-xs mt-2">AI 중재를 활성화하면 실시간 조언을 받을 수 있습니다.</p>

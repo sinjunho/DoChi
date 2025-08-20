@@ -161,7 +161,7 @@ async def process_realtime_coaching(request: RealtimeCoachingRequest):
         
         # 코칭 메시지가 있으면 추가
         if coaching_result.get("coachingMessage"):
-            response_data["coachingMessage"] = f"🤖 AI 코칭: {coaching_result['coachingMessage']}"
+            response_data["coachingMessage"] = f"🦔 참견도치: {coaching_result['coachingMessage']}"
             print(f"[Coaching Triggered] Room: {request.roomId}, Type: {coaching_result['triggerType']}")
         
         return response_data
