@@ -259,7 +259,7 @@ const CommunityPage = () => {
                         backgroundColor: '#8B4513'
                       }}
                   >
-                    <span className='text-white'>글쓰기</span>
+                    <span className='text-white'>게시글 작성</span>
                   </Link>
               ) : (
                   <Link
@@ -446,7 +446,7 @@ const CommunityPage = () => {
                                 className="inline-block px-8 py-4 text-white rounded-2xl hover:opacity-90 transition-all transform hover:-translate-y-1 font-medium text-lg"
                                 style={{ backgroundColor: '#8B4513' }}
                             >
-                              첫 게시글 작성하기
+                              게시글 작성
                             </Link>
                         ) : (
                             <Link
