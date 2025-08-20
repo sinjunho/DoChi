@@ -1365,6 +1365,22 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   );
 
   // 로딩 및 에러 처리
+  // 레포트 생성 중 로딩을 최우선으로 처리
+  if (isGeneratingReport) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#F5F2ED] via-[#E8DCC0] to-[#D6CDB8] flex items-center justify-center">
+        <div className="bg-white rounded-lg p-8 text-center shadow-xl">
+          <LoadingSpinner 
+            size="large" 
+            text="갈등 레포트 생성 중..." 
+            type="gif"
+          />
+          <p className="text-sm text-[#4A4A4A] mt-4">AI가 대화를 분석하고 있습니다...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (showGuestModal) {
     return <GuestModal />;
   }
@@ -1387,7 +1403,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   }
 
   // 미디어 테스트 화면
-  if (showMediaTest) {
+  if (showMediaTest && !isGeneratingReport) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#F5F2ED] via-[#E8DCC0] to-[#D6CDB8] flex items-center justify-center p-4">
         <div className="bg-[#FEFCF8] rounded-lg shadow-xl max-w-4xl w-full">
@@ -1591,7 +1607,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
     );
   }
 
-  if (!isConnected) {
+  if (!isConnected && !isGeneratingReport) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#F5F2ED] via-[#E8DCC0] to-[#D6CDB8] flex items-center justify-center">
         <div className="text-center">
@@ -1604,18 +1620,6 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
 
   return (
     <div className="h-[calc(100vh-4rem)] lg:h-[calc(100vh-5rem)] bg-gradient-to-br from-[#F5F2ED] via-[#E8DCC0] to-[#D6CDB8] flex flex-col overflow-hidden">
-      {/* 로딩 오버레이 */}
-      {isGeneratingReport && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
-          <div className="bg-white rounded-lg p-8 text-center">
-            <LoadingSpinner 
-              size="large" 
-              text="갈등 레포트 생성 중..." 
-              type="gif"
-            />
-          </div>
-        </div>
-      )}
 
       {/* 헤더 */}
       <div className="bg-[#FEFCF8] shadow-lg p-4 flex-shrink-0"> 

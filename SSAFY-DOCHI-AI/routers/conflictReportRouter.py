@@ -243,6 +243,50 @@ async def analyze_conflict_integrated(analysis_text):
         }
 
 
+def extract_important_lines(full_script, max_lines=30):
+    """
+    긴 스크립트에서 중요한 부분만 추출합니다.
+    
+    Args:
+        full_script: 전체 대화 스크립트 리스트
+        max_lines: 추출할 최대 라인 수
+    
+    Returns:
+        추출된 중요 라인들의 리스트
+    """
+    if len(full_script) <= max_lines:
+        return full_script
+    
+    # 중요 키워드를 포함한 라인 우선 선택
+    important_keywords = [
+        '화가', '짜증', '답답', '스트레스', '힘들', '걱정', '불안',
+        '속상', '서운', '실망', '죄송', '미안', '싫어', '싫다',
+        '안 돼', '안돼', '그만', '중요', '문제', '해결', '방법',
+        '왜', '어떻게', '진짜', '정말', '도대체', '맞아', '맞다'
+    ]
+    
+    important_lines = []
+    regular_lines = []
+    
+    for line in full_script:
+        is_important = any(keyword in line for keyword in important_keywords)
+        if is_important:
+            important_lines.append(line)
+        else:
+            regular_lines.append(line)
+    
+    # 중요한 라인을 우선적으로 포함하고, 나머지는 균등하게 샘플링
+    result = important_lines[:max_lines]
+    
+    if len(result) < max_lines and regular_lines:
+        # 남은 공간만큼 일반 라인에서 균등하게 선택
+        remaining_space = max_lines - len(result)
+        step = max(1, len(regular_lines) // remaining_space)
+        sampled_regular = regular_lines[::step][:remaining_space]
+        result.extend(sampled_regular)
+    
+    return result[:max_lines]
+
 def generate_emotion_summary(emotion_data):
     """
     감정 데이터를 요약합니다.

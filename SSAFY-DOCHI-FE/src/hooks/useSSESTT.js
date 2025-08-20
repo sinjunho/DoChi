@@ -507,26 +507,37 @@ export const useSSESTT = (roomName, participantName, livekitRoom = null) => {
         }
       }
 
+      // 최종 결과가 있으면 즉시 처리하고 타이머 취소
       if (finalTranscript) {
+        if (speechTimeoutRef.current) {
+          clearTimeout(speechTimeoutRef.current);
+          speechTimeoutRef.current = null;
+        }
         handleSpeechResult(finalTranscript);
+        setCurrentSpeech({ speaker: null, text: '' }); // 중간 결과 UI 초기화
       }
 
-      if (interimTranscript) {
+      // 중간 결과는 UI 표시용으로만 사용
+      if (interimTranscript && !finalTranscript) {
         setCurrentSpeech({
           speaker: participantName,
           text: interimTranscript
         });
-      }
-
-      if (speechTimeoutRef.current) {
-        clearTimeout(speechTimeoutRef.current);
-      }
-
-      speechTimeoutRef.current = setTimeout(() => {
-        if (interimTranscript && !finalTranscript) {
-          handleSpeechResult(interimTranscript);
+        
+        // 타이머 재설정 (3초로 늘림, 더 신중하게)
+        if (speechTimeoutRef.current) {
+          clearTimeout(speechTimeoutRef.current);
         }
-      }, 2000);
+
+        speechTimeoutRef.current = setTimeout(() => {
+          // 3초 동안 최종 결과가 없으면 중간 결과를 전송
+          if (interimTranscript) {
+            console.log('[STT] 타임아웃: 중간 결과를 최종으로 처리:', interimTranscript);
+            handleSpeechResult(interimTranscript);
+            setCurrentSpeech({ speaker: null, text: '' });
+          }
+        }, 3000);
+      }
     };
 
     recognition.onerror = (event) => {
