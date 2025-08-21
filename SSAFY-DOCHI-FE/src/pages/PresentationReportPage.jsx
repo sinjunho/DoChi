@@ -311,7 +311,7 @@ const PresentationReportPage = () => {
           <div className="min-h-[400px]">
             {activeTab === 'summary' && (
               <SummaryTab 
-                summaryData={reportData.sections.summary?.data}
+                summary={reportData.sections.summary?.data}
                 onNavigateToTab={setActiveTab}
               />
             )}
