@@ -83,6 +83,42 @@ const ConflictDetailPage = () => {
   const fetchConflictDetail = async () => {
     try {
       setIsLoading(true);
+      
+      // 시연용 모드인 경우 sessionStorage에서 하드코딩 데이터 확인
+      if (conflictId === 'presentation-conflict-demo') {
+        console.log('[시연용] 하드코딩 갈등 데이터 로딩');
+        
+        const savedData = sessionStorage.getItem('presentationConflictData');
+        if (savedData) {
+          const hardcodedData = JSON.parse(savedData);
+          
+          setConflict(hardcodedData);
+          
+          // AI 분석 결과 설정
+          const analysisData = {
+            conflictAnalysis: hardcodedData.conflictAnalysis,
+            myPosition: hardcodedData.myPosition,
+            partnerPosition: hardcodedData.partnerPosition,
+            relationshipHealthScore: 65,
+            communicationScore: 55,
+            trustScore: { score: 60, analysis: '기본적인 신뢰는 있으나 가치관 차이로 인한 갈등 상황' },
+            cooperationScore: { score: 50, improvement_suggestions: ['정기적인 진행 상황 공유', '역할 분담 명확화', '중간 점검 일정 설정'] },
+            priorityRecommendation: '시간과 품질의 균형점을 찾는 것이 중요합니다. 단계적 접근을 통해 최소 요구사항을 먼저 충족하고 이후 개선하는 방식을 제안합니다.',
+            recommendedActions: [
+              { action: '즉시 실행', description: '현재 상황에서 최소 요구사항과 추가 개선사항을 분리해서 정리하기' },
+              { action: '1주일 내', description: '팀원들과 함께 프로젝트 우선순위와 마감일정에 대해 명확한 합의점 도출하기' },
+              { action: '1개월 내', description: '향후 프로젝트에서 시간관리와 품질관리의 균형을 위한 팀 규칙 수립하기' }
+            ]
+          };
+          
+          setAnalysisResult(analysisData);
+          
+          console.log('[시연용] 하드코딩 데이터 로딩 완료');
+          setIsLoading(false);
+          return;
+        }
+      }
+      
       const response = await fetch(`${API_BASE_URL}/conflict/${conflictId}`, {
         method: 'GET',
         headers: {
