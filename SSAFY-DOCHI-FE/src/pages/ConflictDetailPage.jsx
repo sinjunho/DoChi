@@ -85,7 +85,7 @@ const ConflictDetailPage = () => {
       setIsLoading(true);
       
       // 시연용 모드인 경우 sessionStorage에서 하드코딩 데이터 확인
-      if (conflictId === 'presentation-conflict-demo') {
+      if (conflictId === '127') {
         console.log('[시연용] 하드코딩 갈등 데이터 로딩');
         
         const savedData = sessionStorage.getItem('presentationConflictData');
