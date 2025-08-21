@@ -197,13 +197,12 @@ const ConflictCreatePage = () => {
 
   return (
     <div style={{ 
-      zoom: '0.75', 
-      minHeight: 'max(100vh, 1200px)',
-      paddingBottom: '10rem',
+      minHeight: '100vh',
+      paddingBottom: '5rem',
       background: 'linear-gradient(to bottom right, rgb(255 247 237), rgb(255 255 255), rgb(254 249 195))',
       backgroundAttachment: 'fixed'
     }}>
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-5xl mx-auto px-6 py-8">
         {/* 상단 네비게이션 및 제목 */}
         <div className="relative mb-8">
           <div className="absolute left-0 top-0">
