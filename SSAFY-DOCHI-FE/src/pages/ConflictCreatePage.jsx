@@ -81,7 +81,7 @@ const ConflictCreatePage = () => {
         await new Promise(resolve => setTimeout(resolve, 3000));
         
         // 하드코딩된 갈등 ID (시연용)
-        const hardcodedConflictId = 'presentation-conflict-demo';
+        const hardcodedConflictId = '127';
         
         // 하드코딩된 갈등 데이터를 sessionStorage에 저장
         const hardcodedConflictData = {
