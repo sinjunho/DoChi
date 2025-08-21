@@ -1084,10 +1084,16 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
 
     try {
       if (isMicOn) {
-        // 마이크 끄기
-        await room.localParticipant.setMicrophoneEnabled(false);
+        // 마이크 끄기 - 오디오 트랙 unpublish
+        const audioPublications = Array.from(room.localParticipant.audioTrackPublications.values());
+        for (const publication of audioPublications) {
+          await room.localParticipant.unpublishTrack(publication.track);
+        }
+        setLocalAudioTrack(null);
+        setIsMicOn(false);
+        console.log('마이크 OFF - 트랙 unpublish 완료');
       } else {
-        // 마이크 켜기 - 테스트에서 설정한 디바이스 및 옵션 사용
+        // 마이크 켜기 - 새 오디오 트랙 publish
         try {
           const audioStream = await navigator.mediaDevices.getUserMedia({
             audio: {
@@ -1102,18 +1108,28 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
             name: 'microphone'
           });
           setLocalAudioTrack(audioPublication.track);
+          setIsMicOn(true);
+          console.log('마이크 ON - 새 트랙 publish 완료');
         } catch (customError) {
-          console.warn('맞춤형 마이크 활성화 실패, 기본 방법 사용:', customError);
-          await room.localParticipant.setMicrophoneEnabled(true);
-          
-          const audioPublication = Array.from(room.localParticipant.audioTrackPublications.values())[0];
-          if (audioPublication?.track) {
-            setLocalAudioTrack(audioPublication.track);
+          console.warn('마이크 활성화 실패:', customError);
+          // 대안: LiveKit 내장 방법 시도
+          try {
+            await room.localParticipant.setMicrophoneEnabled(true);
+            setTimeout(() => {
+              const audioPublication = Array.from(room.localParticipant.audioTrackPublications.values())[0];
+              if (audioPublication?.track) {
+                setLocalAudioTrack(audioPublication.track);
+                setIsMicOn(true);
+                console.log('마이크 ON - 내장 방법 사용');
+              }
+            }, 100);
+          } catch (fallbackError) {
+            console.error('마이크 켜기 완전 실패:', fallbackError);
           }
         }
       }
-      setIsMicOn(!isMicOn);
     } catch (error) {
+      console.error('마이크 토글 실패:', error);
       alert('마이크 권한이 필요합니다. 브라우저 설정에서 마이크 접근을 허용해주세요.');
     }
   };
