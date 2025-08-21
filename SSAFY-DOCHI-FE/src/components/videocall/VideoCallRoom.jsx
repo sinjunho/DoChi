@@ -1268,18 +1268,18 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
                 data: {
                   speaker_junho: {
                     name: "junho",
-                    responsibility_percentage: 55,
+                    responsibility_percentage: 45,
                     communication_style: "갈등유형: 경쟁형",
                     key_issues: [
-                      "자신의 목표를 우선시하며 상대방과의 협력보다는 승부를 중시"
+                      "직설적으로 자신의 의견을 표출합니다."
                     ]
                   },
                   speaker_sunwoo: {
                     name: "sunwoo", 
-                    responsibility_percentage: 45,
+                    responsibility_percentage: 55,
                     communication_style: "갈등유형: 경쟁형",
                     key_issues: [
-                      "자신의 목표를 우선시하며 상대방과의 협력보다는 승부를 중시"
+                      "프로젝트 진행과 팀 프로젝트엔 약속한 시간 엄수가 필수입니다."
                     ]
                   }
                 }
