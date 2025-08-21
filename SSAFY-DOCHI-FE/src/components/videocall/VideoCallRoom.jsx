@@ -15,6 +15,9 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   const params = useParams();
   const roomCodeFromUrl = params.roomCode;
 
+  // 발표용 모드 (하드코딩 레포트 사용)
+  const presentationMode = true;
+
   // 게스트 모드 관련 상태
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [guestNickname, setGuestNickname] = useState('');
@@ -1225,8 +1228,13 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
       if (onEndCall) {
         onEndCall();
       } else {
-        // onEndCall이 없으면 직접 갈등 레포트로 이동 (실제 방 ID 사용)
-        navigate(`/conflict-report/${actualRoomId}`);
+        // presentationMode일 때는 하드코딩 레포트 페이지로 이동
+        if (presentationMode) {
+          navigate(`/presentation-report/${actualRoomId}`);
+        } else {
+          // 일반 모드는 기존 갈등 레포트로 이동
+          navigate(`/conflict-report/${actualRoomId}`);
+        }
       }
     }
     // 뒤로가기나 페이지 이탈 시에는 단순히 리소스만 정리
