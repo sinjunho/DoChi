@@ -51,6 +51,19 @@ const ConflictReportPage = () => {
       setLoading(true);
       console.log('[갈등 레포트] API 호출 시작, roomId:', roomId);
       
+      // 시연용 하드코딩 데이터 확인
+      const presentationDataKey = `presentation_report_${roomId}`;
+      const presentationData = localStorage.getItem(presentationDataKey);
+      
+      if (presentationData) {
+        console.log('[시연용] 하드코딩 데이터 발견, localStorage에서 로딩');
+        const hardcodedData = JSON.parse(presentationData);
+        console.log('[시연용] 하드코딩 데이터:', hardcodedData);
+        setReportData(hardcodedData);
+        setLoading(false);
+        return;
+      }
+      
       const data = await conflictReportApi.getFullReport(roomId);
       console.log('[갈등 레포트] API 응답 받음:', data);
       console.log('[레포트 구조] sections:', Object.keys(data?.sections || {}));

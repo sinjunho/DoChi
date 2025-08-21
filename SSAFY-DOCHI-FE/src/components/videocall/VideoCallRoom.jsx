@@ -1218,19 +1218,146 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
 
     // 종료 버튼 클릭 시에만 갈등 레포트로 이동
     if (isEndCall) {
-      // 데이터 처리를 위한 지연 시간 추가 (4초)
-      console.log('[레포트 생성] 데이터 처리 대기 중...');
-      await new Promise(resolve => setTimeout(resolve, 4000)); // 4초 대기
-      console.log('[레포트 생성] 대기 완료, 레포트 페이지로 이동');
+      // 발표모드가 아닐 때만 데이터 처리 지연 시간 추가
+      if (!presentationMode) {
+        console.log('[레포트 생성] 데이터 처리 대기 중...');
+        await new Promise(resolve => setTimeout(resolve, 4000)); // 4초 대기
+        console.log('[레포트 생성] 대기 완료, 레포트 페이지로 이동');
+      } else {
+        console.log('[시연용] 즉시 레포트 페이지로 이동');
+      }
       
       setIsGeneratingReport(false); // 로딩 상태 종료
       
       if (onEndCall) {
         onEndCall();
       } else {
-        // presentationMode일 때는 하드코딩 레포트 페이지로 이동
+        // presentationMode일 때는 하드코딩 데이터를 저장하고 일반 갈등 레포트 페이지로 이동
         if (presentationMode) {
-          navigate(`/presentation-report/${actualRoomId}`);
+          console.log('[시연용] 하드코딩 데이터 저장 후 일반 레포트 페이지로 이동');
+          
+          // 감정 데이터 가져오기
+          const emotionHistoryKey = `emotion_history_${roomName}`;
+          const emotionHistory = JSON.parse(localStorage.getItem(emotionHistoryKey) || '{}');
+          
+          // 하드코딩 레포트 데이터
+          const hardcodedReportData = {
+            room_id: roomName,
+            generated_at: new Date().toISOString(),
+            sections: {
+              summary: {
+                title: "종합 분석 요약",
+                data: {
+                  conflict_level: "MEDIUM",
+                  resolution_feasibility: "HIGH",
+                  key_issues: [
+                    "마감 시간 준수 vs 완성도 추구",
+                    "개인 책임(선우의 파트 지연)과 팀 전체 일정 지연"
+                  ],
+                  immediate_actions: [
+                    "오늘 밤까지 1차 완성본 제출 및 공유",
+                    "팀 전체 일정 재점검 및 남은 기간 분배",
+                    "각자의 기대(완성도, 일정 등)에 대해 솔직하게 이야기 나누기"
+                  ],
+                  success_probability: 85,
+                  professional_help_needed: false
+                }
+              },
+              responsibility_analysis: {
+                title: "갈등 책임 분석",
+                data: {
+                  speaker_junho: {
+                    name: "junho",
+                    responsibility_percentage: 55,
+                    communication_style: "갈등유형: 경쟁형",
+                    key_issues: [
+                      "자신의 목표를 우선시하며 상대방과의 협력보다는 승부를 중시"
+                    ]
+                  },
+                  speaker_sunwoo: {
+                    name: "sunwoo", 
+                    responsibility_percentage: 45,
+                    communication_style: "갈등유형: 경쟁형",
+                    key_issues: [
+                      "자신의 목표를 우선시하며 상대방과의 협력보다는 승부를 중시"
+                    ]
+                  }
+                }
+              },
+              action_plans: {
+                title: "맞춤형 액션 플랜",
+                data: {
+                  priority_actions: [
+                    "즉시 실행: 오늘 밤까지 1차 완성본 제출 및 공유",
+                    "1주일 내: 팀원 전체가 각자 파트의 수정사항을 모아서 한번 더 검토하고 피드백을 주고받는다",
+                    "1개월 내: 프로젝트 진행 과정에서 일정·완성도·책임분담에 대한 팀 내 원칙을 정하고, 비슷한 갈등이 발생하지 않도록 사전 약속을 만든다"
+                  ],
+                  communication_tips: [
+                    "팁 1: \"나는 ~해서 ~한 기분이 들어\"처럼 자신의 감정을 솔직하게 표현(토마스 고든의 나-전달법). 예: \"형이 늦어져서 나는 일정이 걱정돼.\"",
+                    "팁 2: 상대방의 말을 끝까지 듣고, \"네가 이렇게 생각하는구나?\"라고 요약해서 확인(칼 로저스의 적극적 경청)",
+                    "팁 3: \"네가 틀렸어!\"처럼 판단·비난하지 말고, 상황·느낌·요구·요청의 순서로 말하기(존 가트맨의 비폭력 대화). 예: \"지금 파트가 늦어져서 걱정돼. 오늘 1차본을 받으면 좋겠어.\""
+                  ],
+                  long_term_suggestions: [
+                    "제안 1: 매번 프로젝트 시작 전에 마감일과 수정 기간, 완성도 기준 등 팀 내 공통 규칙을 합의해서 문서로 남기기",
+                    "제안 2: 월 1회 정기적으로 팀워크 점검 미팅을 열어, 각자 힘들었던 점이나 개선점을 자유롭게 이야기하는 시간 만들기"
+                  ]
+                }
+              },
+              emotion_analysis: {
+                title: "감정 변화 분석",
+                summary: {
+                  overall_mood: "neutral",
+                  emotion_volatility: "medium"
+                },
+                data: emotionHistory.junho ? {
+                  junho: {
+                    summary: {
+                      dominant_emotion: "neutral",
+                      average_score: 79,
+                      total_samples: 46,
+                      emotion_changes: [
+                        { emotion: "neutral", timestamp: "43:45", score: 79 },
+                        { emotion: "surprised", timestamp: "43:50", score: 20 }
+                      ]
+                    },
+                    details: emotionHistory.junho
+                  }
+                } : {
+                  junho: {
+                    summary: {
+                      dominant_emotion: "neutral",
+                      average_score: 79,
+                      total_samples: 46,
+                      emotion_changes: [
+                        { emotion: "neutral", timestamp: "43:45", score: 79 },
+                        { emotion: "surprised", timestamp: "43:50", score: 20 }
+                      ]
+                    }
+                  }
+                }
+              },
+              full_transcript: {
+                title: "전체 대화 내용",
+                data: [
+                  "junho: 선우 형 우리 오늘까지 초안 완성하기로 했잖아 근데 형 파트가 아직 반밖에 안 됐네",
+                  "sunwoo: 아 아직 좀 더 다듬고 싶은데 어차피 발표 전까지 시간이 있으니까 좀 더 걸려도 되잖아",
+                  "junho: 문제는 우리가 다른 파트랑 맞춰서 검토할 시간이 없다는 거야 형이 늦으면 팀 전체 일정이 밀린다고 그래서 짜증이 났어",
+                  "sunwoo: 근데 준호 너는 너무 시간에만 집착하는 것 같아 완성도가 더 중요한 거 아니야",
+                  "junho: 완성도 더 중요하지 근데 마감 시간을 지키는 건 기본이야 완성도가 아무리 높아도 발표 자료가 제때 안 나오면 소용없잖아",
+                  "sunwoo: 그렇긴 한데 난 그냥 좀 더 좋은 결과를 내고 싶었어",
+                  "junho: 좋아 그러면 이렇게 하자 오늘 밤까지 1차 완성본을 내고 남은 시간 동안 수정하는 거 그래야 우리 둘 다 원하는 걸 지킬 수 있잖아",
+                  "sunwoo: 알았어 오늘 안에 1차번 보내 줄게"
+                ],
+                total_lines: 8
+              }
+            }
+          };
+          
+          // localStorage에 하드코딩 데이터 저장 (ConflictReportPage에서 사용할 키로 저장)
+          localStorage.setItem(`presentation_report_${roomName}`, JSON.stringify(hardcodedReportData));
+          
+          // 일반 갈등 레포트 페이지로 이동
+          navigate(`/conflict-report/${roomName}`);
         } else {
           // 일반 모드는 기존 갈등 레포트로 이동
           navigate(`/conflict-report/${actualRoomId}`);
