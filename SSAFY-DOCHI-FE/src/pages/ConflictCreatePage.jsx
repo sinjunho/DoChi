@@ -319,7 +319,7 @@ const ConflictCreatePage = () => {
               {/* 로딩 메시지 */}
               <h3 className="text-2xl font-bold text-gray-800 mb-4">
                 <span className="bg-[linear-gradient(108deg,rgba(191,125,44,1)_0%,rgba(139,69,19,1)_100%)] [-webkit-background-clip:text] bg-clip-text [-webkit-text-fill-color:transparent] [text-fill-color:transparent]">
-                  {presentationMode ? '참견도치가 분석중입니다 (시연용)' : '참견도치가 분석중입니다'}
+                  {presentationMode ? '참견도치가 분석중입니다' : '참견도치가 분석중입니다'}
                 </span>
               </h3>
                             
