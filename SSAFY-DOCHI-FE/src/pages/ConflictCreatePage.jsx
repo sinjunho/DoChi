@@ -13,6 +13,9 @@ const ConflictCreatePage = () => {
   const navigate = useNavigate();
   const { user, isLoggedIn } = useAuthStore();
   
+  // 시연용 모드 설정
+  const presentationMode = true;
+  
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     title: '',
@@ -70,6 +73,45 @@ const ConflictCreatePage = () => {
     setCurrentStep(4);
 
     try {
+      // 시연용 모드인 경우 하드코딩 처리
+      if (presentationMode) {
+        console.log('[시연용] 하드코딩 갈등 분석 시작');
+        
+        // 3초 로딩
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+        // 하드코딩된 갈등 ID (시연용)
+        const hardcodedConflictId = 'presentation-conflict-demo';
+        
+        // 하드코딩된 갈등 데이터를 sessionStorage에 저장
+        const hardcodedConflictData = {
+          id: hardcodedConflictId,
+          title: '마감 기한 vs 완성도 갈등',
+          conflictType: 'WORK',
+          description: '팀 프로젝트 발표 자료 준비 중 민수와 나 사이에 갈등이 생겼다. 민수는 마감 기한을 맞추는 것이 가장 중요하다고 생각하고, 나는 자료의 완성도를 높이는 것이 더 중요하다고 생각한다.',
+          intensity: 7,
+          initialEmotion: 'FRUSTRATION',
+          priority: 'SOLUTION',
+          desiredOutcome: '서로의 입장을 이해하고 프로젝트를 성공적으로 완료하고 싶다',
+          talkWillingness: 'YES',
+          opponentName: '민수',
+          relationship: '직장 동료',
+          // AI 분석 결과 하드코딩
+          conflictAnalysis: `즉각적 원인: 팀 프로젝트 발표 자료 준비 중 마감 기한과 자료 완성도 사이에서 의견 충돌이 발생했습니다.\n\n근본적 원인: 민수는 시간의 엄격함을, 나는 퀄리티의 중요성을 우선시하는 서로 다른 가치관을 가지고 있습니다. 이로 인해 기대치의 불일치와 의사소통의 혼선이 나타나고 있습니다.\n\n반복 패턴: 이러한 갈등은 프로젝트 진행 시마다 반복되며, 특히 업무의 기한과 품질 간의 균형을 맞추지 못하는 구조적 문제로 인해 더욱 심화됩니다.`,
+          myPosition: `심리적 입장: 나는 프로젝트에 대한 성취욕이 강하며, 내 작업이 아닌 다른 사람의 일정으로 인해 손해를 보고 있다고 느끼고 있습니다. 이로 인해 자신의 가치가 낮아지는 느낌을 받습니다.\n\n핵심 니즈: 프로젝트의 완성도를 높이고 싶지만, 내 의견이 무시받는 것에 대한 두려움을 가지고 있습니다. 나는 협력이 이루어지기를 원하지만, 민수의 압박감이 그것을 방해하고 있습니다.`,
+          partnerPosition: `심리적 상태: 민수는 시간의 압박으로 인해 큰 스트레스를 느끼고 있으며, 팀이 마감 기한을 지키지 못할 경우에 대한 두려움이 큽니다. 그는 공동의 책임감을 느끼며, 자신의 노력이 무시당하는 것에 대한 공포를 가지고 있습니다.\n\n가능한 관점: 민수는 효율적인 시간 관리를 우선시하며 비효율적인 상황에 대해 불만이 있지만, 이는 나의 퀄리티 지향성과 대립됩니다. 그의 행동은 결과적 성공을 위한 방어적인 태도로 해석될 수 있습니다.`
+        };
+        
+        // sessionStorage에 하드코딩 데이터 저장
+        sessionStorage.setItem('presentationConflictData', JSON.stringify(hardcodedConflictData));
+        
+        console.log('[시연용] 하드코딩 데이터 저장 완료');
+        
+        // 하드코딩된 ConflictDetailPage로 이동
+        navigate(`/conflicts/${hardcodedConflictId}`);
+        return;
+      }
+
       const payload = {
         title: formData.title || '제목 없음',
         description: formData.description || '설명 없음',
@@ -277,7 +319,7 @@ const ConflictCreatePage = () => {
               {/* 로딩 메시지 */}
               <h3 className="text-2xl font-bold text-gray-800 mb-4">
                 <span className="bg-[linear-gradient(108deg,rgba(191,125,44,1)_0%,rgba(139,69,19,1)_100%)] [-webkit-background-clip:text] bg-clip-text [-webkit-text-fill-color:transparent] [text-fill-color:transparent]">
-                  참견도치가 분석중입니다
+                  {presentationMode ? '참견도치가 분석중입니다 (시연용)' : '참견도치가 분석중입니다'}
                 </span>
               </h3>
                             

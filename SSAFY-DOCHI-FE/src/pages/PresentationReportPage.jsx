@@ -102,6 +102,10 @@ const PresentationReportPage = () => {
           },
           emotion_analysis: {
             title: "감정 변화 분석",
+            summary: {
+              overall_mood: "neutral",
+              emotion_volatility: "medium"
+            },
             data: emotionHistory.junho ? {
               junho: {
                 summary: {
@@ -273,7 +277,10 @@ const PresentationReportPage = () => {
         </div>
 
         {/* 요약 카드 */}
-        <ReportSummaryCards reportData={reportData} />
+        <ReportSummaryCards 
+          summary={reportData.sections.summary?.data || {}} 
+          emotionSummary={reportData.sections.emotion_analysis?.summary || {}} 
+        />
 
         {/* 탭 네비게이션 */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 mb-8">
@@ -310,9 +317,8 @@ const PresentationReportPage = () => {
             )}
             {activeTab === 'emotion' && (
               <EmotionTab 
-                emotionData={reportData.sections.emotion_analysis?.data}
                 selectedSpeaker={selectedSpeaker}
-                onSpeakerSelect={setSelectedSpeaker}
+                setSelectedSpeaker={setSelectedSpeaker}
               />
             )}
             {activeTab === 'responsibility' && (
