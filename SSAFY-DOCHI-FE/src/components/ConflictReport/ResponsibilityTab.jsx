@@ -11,9 +11,12 @@ const ResponsibilityTab = ({ responsibilityData }) => {
   const root = useRef(null);
   
   const getChartData = () => {
-    if (!responsibilityData?.responsibility_analysis) return [];
+    // responsibilityData가 없으면 빈 배열 반환
+    if (!responsibilityData) return [];
 
-    const respAnalysis = responsibilityData.responsibility_analysis;
+    // 시연용 데이터인 경우: responsibilityData 자체가 이미 data 부분
+    // 일반 데이터인 경우: responsibilityData.responsibility_analysis가 있음
+    const respAnalysis = responsibilityData.responsibility_analysis || responsibilityData;
     const speakers = Object.keys(respAnalysis);
     const colors = ['#7f5539', '#cd9f6e', '#f8d6b3', '#83673f'];
     
@@ -177,7 +180,7 @@ const ResponsibilityTab = ({ responsibilityData }) => {
 
           {/* 상세 분석 */}
           <div className="space-y-4">
-            {Object.entries(responsibilityData.responsibility_analysis || {}).map(([key, speaker]) => (
+            {Object.entries(responsibilityData?.responsibility_analysis || responsibilityData || {}).map(([key, speaker]) => (
               <div key={key} className="pl-4">
                 <h4 className="font-semibold text-gray-800">
                   {speaker.name} ({speaker.responsibility_percentage}%)
@@ -305,7 +308,7 @@ const ResponsibilityTab = ({ responsibilityData }) => {
       )}
 
       {/* 데이터가 없을 때 표시 */}
-      {(!responsibilityData?.responsibility_analysis || Object.keys(responsibilityData.responsibility_analysis).length === 0) && (
+      {(!responsibilityData || Object.keys(responsibilityData?.responsibility_analysis || responsibilityData || {}).length === 0) && (
         <div className="text-center py-12">
           <svg className="w-16 h-16 mx-auto mb-4" style={{ color: '#8B4513' }} fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
