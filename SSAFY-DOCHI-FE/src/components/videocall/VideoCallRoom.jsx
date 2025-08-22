@@ -16,7 +16,7 @@ const VideoCallRoom = ({ userId, isHost, onEndCall }) => {
   const roomCodeFromUrl = params.roomCode;
 
   // 발표용 모드 (하드코딩 레포트 사용)
-  const presentationMode = true;
+  const presentationMode = false;
 
   // 게스트 모드 관련 상태
   const [isGuestMode, setIsGuestMode] = useState(false);

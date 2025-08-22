@@ -14,7 +14,7 @@ const ConflictCreatePage = () => {
   const { user, isLoggedIn } = useAuthStore();
   
   // 시연용 모드 설정
-  const presentationMode = true;
+  const presentationMode = false;
   
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
