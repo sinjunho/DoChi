@@ -70,7 +70,7 @@ services:
       - "7881:7881"
       - "50000-50100:50000-50100/udp"
     environment:
-      LIVEKIT_KEYS: "APIAhgcveqdsqqe: BoEePALrgYGMqHAvt1n8WQpQ492SR8tPR09eceeR7UeE"
+      LIVEKIT_KEYS: "APIAhgcveqdsqqe: your-api-key"
       LIVEKIT_CONFIG: |
         rtc:
           udp_port: 50000
@@ -113,7 +113,7 @@ services:
       - AWS_S3_BUCKET=${AWS_S3_BUCKET}
       - AI_SERVICE_URL=http://ai-service:8002
       - LIVEKIT_API_KEY=APIAhgcveqdsqqe
-      - LIVEKIT_API_SECRET=BoEePALrgYGMqHAvt1n8WQpQ492SR8tPR09eceeR7UeE
+      - LIVEKIT_API_SECRET=your-api-key
       - GMS_KEY=${GMS_KEY}
     networks:
       - dochi-network
